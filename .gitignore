@@ -1,0 +1,36 @@
+# Solo core, documentacion y verificacion; los talleres permanecen locales.
+/*
+!/.gitignore
+!/.gitattributes
+!/.gitmodules
+!/README.md
+!/01_Monociclo/
+!/02_Pipeline/
+!/Hardware description/
+!/docs/
+!/images/
+!/23InstructiosRISC32I.xlsx
+
+**/__pycache__/
+**/xsim.dir/
+**/.Xil/
+**/*.pb
+**/*.jou
+**/*.backup.*
+**/*_console.log
+01_Monociclo/Auditoria/Preflight/
+01_Monociclo/Verificacion_RV32I/build/
+01_Monociclo/Auditoria/Resultados/*
+!01_Monociclo/Auditoria/Resultados/*_simulate.log
+!01_Monociclo/Auditoria/Resultados/compile.log
+!01_Monociclo/Auditoria/Resultados/*.wdb
+!01_Monociclo/Auditoria/Resultados/rv32_run.vcd
+01_Monociclo/Verificacion_RV32I/Resultados/*
+!01_Monociclo/Verificacion_RV32I/Resultados/compile.log
+!01_Monociclo/Verificacion_RV32I/Resultados/compile_tests.log
+!01_Monociclo/Verificacion_RV32I/Resultados/*_elaborate.log
+!01_Monociclo/Verificacion_RV32I/Resultados/*_simulate.log
+!01_Monociclo/Verificacion_RV32I/Resultados/resultados.csv
+!01_Monociclo/Verificacion_RV32I/Resultados/resumen.json
+!01_Monociclo/Verificacion_RV32I/Resultados/*.wdb
+01_Monociclo/Auditoria/Evidencias/ejecucion_completa.txt

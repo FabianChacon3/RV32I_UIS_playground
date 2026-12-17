@@ -1,0 +1,156 @@
+PAGINA 1
+ Arquitectura Monociclo RISC -V Tipo I 
+Jaiver Josept Buitrago Graterón;2204277 & Fabián Camilo Chacón Vargas, 2214192  
+  
+ 
+P á g i n a  1 | 5 
+ 
+INTRODUCCION:  En esta entrega se valida el funcionamiento del procesador RISC-V RV32I 
+previamente sintetizado e implementado en Vivado. En fases anteriores ya se documentó la arquitectura y se 
+verificó que el diseño sintetizara sin errores. Ahora el objetivo es ejecutar un programa real en ensamblador y 
+comparar su comportamiento interno con el simulador Venus para confirmar que el datapath y el control 
+operan correctamente. 
+Durante la integración surgieron inconsistencias en anchos de señal entre módulos, las cuales se ajustaron 
+para asegurar coherencia en todo el diseño. Además, se mantuvo la jerarquía completa del procesador para 
+obtener un placement más claro y modular y facilitar el seguimiento del flujo de datos. Con el diseño estable, 
+se realizó la validación final cargando el programa ensamblador y comparando sus resultados con la 
+referencia. 
+Datapath de la arquitectura monociclo RISC-V -Tipo I  
+ 
+
+
+PAGINA 2
+ Arquitectura Monociclo RISC -V Tipo I 
+Jaiver Josept Buitrago Graterón;2204277 & Fabián Camilo Chacón Vargas, 2214192  
+  
+ 
+P á g i n a  2 | 5 
+ 
+Implementación: 
+REPORTE DE UTILIZACION y hierarchy: Para esta etapa mantuvimos la jerarquía completa del 
+procesador durante la síntesis (-flatten_hierarchy none), lo cual permitió que Vivado tratara cada módulo 
+como un bloque independiente. Esto fue útil no sólo para depurar, sino también para obtener un placement 
+más ordenado y entendible: al no mezclar lógica entre módulos, se refleja mejor la estructura real del 
+procesador.  
+ 
+ 
+ 
+ 
+ 
+Programa en ensamblador:  
+ 
+ 
+ 
+ 
+ 
+ 
+       
+       
+       
+           
+ 
+ 
+Presentamos varias dificultades en la carga de los                                                                                                                                
+archivos a la memoria de instrucciones, el 
+problema se abordó cargando cada                                      
+instrucción manualmente y finalmente después de 
+validar optamos por volver a internar cargar el 
+programa antes del tb con el objetivo de poder 
+implementar la carga a la fpga. 
+       
+  
+ 
+
+PAGINA 3
+ Arquitectura Monociclo RISC -V Tipo I 
+Jaiver Josept Buitrago Graterón;2204277 & Fabián Camilo Chacón Vargas, 2214192  
+  
+ 
+P á g i n a  3 | 5 
+ 
+Datapath para cargar la instruction memory:  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Resultado de Venus: 
+ 
+ 
+Resultado de post- synthesis timing : 
+ 
+ 
+ 
+ 
+ 
+
+
+PAGINA 4
+ Arquitectura Monociclo RISC -V Tipo I 
+Jaiver Josept Buitrago Graterón;2204277 & Fabián Camilo Chacón Vargas, 2214192  
+  
+ 
+P á g i n a  4 | 5 
+ 
+ 
+Coincidencias con Venus: 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ Proceso de validación: Durante la preparación de la validación funcional del procesador monociclo 
+RV32I se identificó una anomalía en el módulo RegFile, la cual impide continuar con la comparación completa 
+entre el simulador Venus y la simulación en Vivado. Debido a esta limitación, la validación ciclo-a-ciclo no se 
+completó y se documenta a continuación el problema detectado. 
+1. Hallazgo principal 
+El RegFile presenta un comportamiento incorrecto durante el proceso de escritura. Se observó que: 
+
+
+PAGINA 5
+ Arquitectura Monociclo RISC -V Tipo I 
+Jaiver Josept Buitrago Graterón;2204277 & Fabián Camilo Chacón Vargas, 2214192  
+  
+ 
+P á g i n a  5 | 5 
+ 
+✓ Con la señal WE (Write Enable) activa, el módulo no actualiza el registro destino en el mismo ciclo en 
+que debería realizar la escritura. 
+✓ En ciertos casos, el dato escrito no está disponible en la salida de lectura durante el ciclo siguiente, 
+incluso cuando la arquitectura supone lecturas combinacionales y escrituras sincrónicas. 
+✓ Esto provoca que instrucciones dependientes (por ejemplo, ADDI seguido de un ADD que usa el mismo 
+registro) reciban un valor viejo, generando resultados incongruentes y afectando la secuencia de 
+ejecución. 
+2. Efecto en la validación 
+Debido a esta falla, al comparar las señales internas en Vivado contra los valores esperados de Venus se 
+presentan desalineaciones en los registros x1–x31, lo cual impide avanzar a la tabla comparativa instrucción-
+por-instrucción. 
+Análisis de discrepancias 
+Causa probable: El diseño actual del RegFile presenta un desfase en la actualización del registro destino. Las 
+causas más probables son: 
+✓ Escritura sincrónica mal alineada con la lectura combinacional. 
+✓ Condiciones adicionales en la lógica del flanco de reloj. 
+✓ Orden incorrecto en la operación escribir antes de leer dentro del mismo ciclo. 
+Consecuencia técnica: El error impide la propagación correcta de datos en instrucciones con dependencias y 
+bloquea la validación completa del procesador. 
+Conclusiones 
+El desarrollo y las pruebas realizadas dejaron el procesador monociclo RV32I en un estado avanzado de 
+validación. Se comprobó el funcionamiento correcto de la gran mayoría de los módulos, incluyendo la ALU, la 
+unidad de control fundamental, la ruta del PC, la IMEM y las señales principales de control. El flujo de 
+instrucciones y la ejecución básica mostraron coherencia en todas las pruebas preliminares. 
+La validación exhaustiva reveló un único punto crítico por resolver: el mecanismo de escritura del RegFile. Este 
+hallazgo no invalida el funcionamiento general del procesador; por el contrario, centra la atención en un 
+bloque específico cuya corrección permitirá completar exitosamente la evaluación ciclo-a-ciclo contra Venus. 
+El proyecto demuestra una arquitectura estable, un datapath funcional y una metodología clara de validación. 
+Una vez ajustado el RegFile, el sistema se encontrará en condiciones de finalizar la verificación formal sin 
+modificaciones mayores. 
+ 

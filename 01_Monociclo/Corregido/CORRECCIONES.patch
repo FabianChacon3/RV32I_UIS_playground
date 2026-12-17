@@ -1,0 +1,466 @@
+--- Entrega_Monociclo/Modulos/ALU_decoder.v
++++ Corregido/Modulos/ALU_decoder.v
+@@ -15,6 +15,8 @@
+                 case (funct3)
+                     3'b000: ALUControl = (funct7) ? 3'b001 : 3'b000; // sub / add
+                     3'b001: ALUControl = 3'b110; // sll , slli
++                    3'b010: ALUControl = 3'b101; // slt, slti
++                    3'b011: ALUControl = 3'b101; // sltu, sltiu
+                     3'b100: ALUControl = 3'b100;  //xor
+                     3'b101: ALUControl = (funct7) ? 3'b111 : 3'b110; //sra,srai  & srl,srli
+                     3'b110: ALUControl = 3'b011; // or
+--- Entrega_Monociclo/Modulos/alu_top.v
++++ Corregido/Modulos/alu_top.v
+@@ -53,7 +53,8 @@
+     );    
+     // ZERO EXTEND COMP
+     zero_extend_comp zext_cmp (
+-        .diff(add_res),
++        .A(A),
++        .B(B),
+         .funct3(funct3[2:0]),
+         .result(comp_res)
+     );
+@@ -72,4 +73,4 @@
+         .y(Result)
+     );
+ 
+-endmodule+endmodule
+--- Entrega_Monociclo/Modulos/Control_Unit.v
++++ Corregido/Modulos/Control_Unit.v
+@@ -46,7 +46,8 @@
+     // =============================
+     // Logica de PCSrc
+     // =============================
+-    assign PCt   = Branch & Zero;
++    // La ALU devuelve un predicado 0/1 para branches.
++    assign PCt   = Branch & ~Zero;
+     assign PCSrc = Jump | PCt;
+ endmodule
+ 
+--- Entrega_Monociclo/Modulos/Data_memory.v
++++ Corregido/Modulos/Data_memory.v
+@@ -1,31 +1,49 @@
+ `timescale 1ns / 1ps
+ (* keep_hierarchy = "yes" *)
+ module Data_memory #(
+-    parameter N = 10,         // numero de bits para direccion (2^N posiciones)
+-    parameter M = 32         // numero de bits por palabra
++    parameter N = 16,
++    parameter M = 32
+ )(
+     input clk,
+     input WE,
+-    input [N-1:0] A,  //adrrs
+-    input [M-1:0] WD,  // bits por palabra
+-    output reg [M-1:0] RD
++    input [31:0] A,
++    input [M-1:0] WD,
++    output reg [M-1:0] RD,
++    input [2:0] funct3
+ );
+-
+-    // Definimos la RAM
+-    reg [M-1:0] my_mem [0:(1<<N)-1];
+-
+-    // Inicializamos desde archivo externo
+-// initial begin
+-//     $display(">>> Cargando memoria desde program.mem ...");
+-//     $readmemh("program2.mem", my_mem);
+-// end
+-
+-    // Escritura sincrónica / Lectura sincrónica registrada
+-    // Esta estructura permite inferencia BRAM eficiente con registro de salida
++    // Direcciones en bytes, little-endian; incluye accesos desalineados.
++    reg [31:0] my_mem [0:(1<<(N-2))-1];
++    wire [31:0] a1 = A + 1, a2 = A + 2, a3 = A + 3;
++    // Referencias directas para actualizar la lectura tambien al escribir la RAM.
++    wire [7:0] b0 = A < (1 << N) ? my_mem[A >> 2][8*A[1:0] +: 8] : 8'bx;
++    wire [7:0] b1 = a1 < (1 << N) ? my_mem[a1 >> 2][8*a1[1:0] +: 8] : 8'bx;
++    wire [7:0] b2 = a2 < (1 << N) ? my_mem[a2 >> 2][8*a2[1:0] +: 8] : 8'bx;
++    wire [7:0] b3 = a3 < (1 << N) ? my_mem[a3 >> 2][8*a3[1:0] +: 8] : 8'bx;
++    wire [31:0] word_at = {b3, b2, b1, b0};
++    always @(*) begin
++        case (funct3)
++            3'b000: RD = {{24{word_at[7]}}, word_at[7:0]};
++            3'b001: RD = {{16{word_at[15]}}, word_at[15:0]};
++            3'b100: RD = {24'b0, word_at[7:0]};
++            3'b101: RD = {16'b0, word_at[15:0]};
++            default: RD = word_at;
++        endcase
++    end
++    integer i;
++    integer width_bytes;
++    reg [31:0] write_address;
+     always @(posedge clk) begin
+-        if (WE)
+-            my_mem[A] <= WD;  // escritura sincrónica
+-        RD <= my_mem[A];     // lectura sincrónica registrada (mejora timing)
++        case (funct3)
++            3'b000: width_bytes = 1;
++            3'b001: width_bytes = 2;
++            3'b010: width_bytes = 4;
++            default: width_bytes = 0;
++        endcase
++        if (WE && A < (1 << N) && A <= (1 << N) - width_bytes)
++            for (i = 0; i < 4; i = i + 1)
++                if (i < width_bytes) begin
++                    write_address = A + i;
++                    my_mem[write_address >> 2][8*write_address[1:0] +: 8] <= WD[8*i +: 8];
++                end
+     end
+-
+ endmodule
+--- Entrega_Monociclo/Modulos/Instruction_memory.v
++++ Corregido/Modulos/Instruction_memory.v
+@@ -1,45 +1,49 @@
+ `timescale 1ns / 1ps
+ (* keep_hierarchy = "yes" *)
+-module Instruction_memory(
++module Instruction_memory #(parameter N = 16)(
+     input clk, WE,
+-    input [9:0] A,
++    input [31:0] A,
+     input [31:0] WD,
+     output wire [31:0] RD
+ );
+     
+-   wire [9:0] As;
+-   assign As = A>>2;
++   wire [N-3:0] As;
++   assign As = A[N-1:2];
++   wire valid_address = (A < (1 << N)) && (A[1:0] == 2'b00);
++   wire [31:0] instruction;
++   // Fuera del mapa no se reflejan direcciones bajas de la memoria.
++   assign RD = valid_address ? instruction : 32'bx;
+     
+-    My_memory #(.FILENAME("program_ram0.mem")) my_ram0 (
++    My_memory #(.N(N-2), .FILENAME("program_ram0.mem")) my_ram0 (
+         .clk(clk),
+-        .WE(WE),
+-        .A(As[9:0]), 
++        .WE(WE && valid_address),
++        .A(As), 
+         .WD(WD[7:0]),
+-        .RD(RD[7:0])
++        .RD(instruction[7:0])
+     );
+     
+-    My_memory #(.FILENAME("program_ram1.mem")) my_ram1 (
++    My_memory #(.N(N-2), .FILENAME("program_ram1.mem")) my_ram1 (
+         .clk(clk),
+-        .WE(WE),
+-        .A(As[9:0]), 
++        .WE(WE && valid_address),
++        .A(As), 
+         .WD(WD[15:8]),
+-        .RD(RD[15:8])
++        .RD(instruction[15:8])
+     );
+     
+-    My_memory #(.FILENAME("program_ram2.mem")) my_ram2 (
++    My_memory #(.N(N-2), .FILENAME("program_ram2.mem")) my_ram2 (
+         .clk(clk),
+-        .WE(WE),
+-        .A(As[9:0]), 
++        .WE(WE && valid_address),
++        .A(As), 
+         .WD(WD[23:16]),
+-        .RD(RD[23:16])
++        .RD(instruction[23:16])
+     );
+     
+-    My_memory #(.FILENAME("program_ram3.mem")) my_ram3 (
++    My_memory #(.N(N-2), .FILENAME("program_ram3.mem")) my_ram3 (
+         .clk(clk),
+-        .WE(WE),
+-        .A(As[9:0]), 
++        .WE(WE && valid_address),
++        .A(As), 
+         .WD(WD[31:24]),
+-        .RD(RD[31:24])
++        .RD(instruction[31:24])
+     );
+     
+     
+--- Entrega_Monociclo/Modulos/Main_decoder.v
++++ Corregido/Modulos/Main_decoder.v
+@@ -102,6 +102,12 @@
+                 ALUOp     = 2'b00;
+             end
+             
++            7'b0010111: begin // AUIPC: el top suma PC al inmediato U.
++                RegWrite  = 1;
++                ImmSrc    = 2'b01;
++                ResultSrc = 2'b11;
++            end
++
+             default: begin
+                 // Mantener valores por defecto ya asignados
+                 // Esto previene latches y hace explícito el comportamiento
+--- Entrega_Monociclo/Modulos/regfile.v
++++ Corregido/Modulos/regfile.v
+@@ -1,6 +1,6 @@
+ `timescale 1ns / 1ps
+ (* keep_hierarchy = "yes" *)
+-// regfile: lecturas sincronas (salidas registradas)
++// Lecturas combinacionales; escritura sincrona y x0 protegido.
+ module regfile (
+     input  wire        clk,
+     input  wire        WE,
+@@ -18,16 +18,8 @@
+             r[A3] <= WD3;
+     end
+ 
+-    // Lectura sincrona: muestreamos direcciones en flanco
+-    reg [31:0] rd1_reg, rd2_reg;
+-    always @(posedge clk) begin
+-        rd1_reg <= (A1 == 5'd0) ? 32'b0 : r[A1];
+-        rd2_reg <= (A2 == 5'd0) ? 32'b0 : r[A2];
++    always @(*) begin
++        RD1 = (A1 == 5'd0) ? 32'b0 : r[A1];
++        RD2 = (A2 == 5'd0) ? 32'b0 : r[A2];
+     end
+-
+-    // salida
+-    always @(*) begin
+-        RD1 = rd1_reg; //cambioo 
+-        RD2 = rd2_reg;
+-    end
+-endmodule+endmodule
+--- Entrega_Monociclo/Modulos/RV32_loader.v
++++ Corregido/Modulos/RV32_loader.v
+@@ -1,4 +1,4 @@
+-module RV32_loader(
++module RV32_loader #(parameter MEM_ADDR_BITS = 16)(
+     input clk,
+     input WE_mem,
+     input [31:0] WD_mem,
+@@ -7,14 +7,14 @@
+     output reg [31:0] RESULT
+     );
+     
+-    reg [9:0] PC;
++    reg [31:0] PC;
+     wire [31:0] instrR;
+     wire [31:0] instr;
+     
+-    Instruction_memory ins_mem(
++    Instruction_memory #(.N(MEM_ADDR_BITS)) ins_mem(
+         .clk(clk),
+         .WE(WE_mem),
+-        .A(PC[9:0]),
++        .A(PC),
+         .WD(WD_mem),
+         .RD(instrR)
+     );
+@@ -57,7 +57,7 @@
+     
+     regfile RegFile(
+         .clk(clk),
+-        .WE(RegWrite),
++        .WE(RegWrite && !Reset && !WE_mem && !Write),
+         .A1(instr[19:15]),
+         .A2(instr[24:20]),
+         .A3(instr[11:7]),
+@@ -100,20 +100,22 @@
+     
+     wire [31:0] ReadData;
+     
+-    Data_memory DataMem(
++    Data_memory #(.N(MEM_ADDR_BITS)) DataMem(
+         .clk(clk),           
+-        .WE(MemWrite),            
+-        .A(ALUResult[9:0]),  
++        .WE(MemWrite && !Reset && !WE_mem && !Write),            
++        .A(ALUResult),  
+         .WD(RD2_reg), 
+-        .RD(ReadData)
++        .RD(ReadData),
++        .funct3(funct3)
+     );
+     
+     //Contador del programa
+-    wire [9:0] PCPlus4;
+-    assign PCPlus4 = PC + 10'd4;
++    wire [31:0] PCPlus4;
++    assign PCPlus4 = PC + 32'd4;
+     
++    wire PCSrcR;
+     assign PCSrcR = Write ? 1'b0 : PCSrc;
+-    wire [9:0] PCNext, PCTarget;
++    wire [31:0] PCNext, PCTarget;
+     assign PCNext = PCSrcR ? PCTarget : PCPlus4;
+     
+     //Registro contador
+@@ -121,22 +123,20 @@
+         if (Reset)
+             PC <= 0;
+         else
+-            PC <= PCNext; 
++            PC <= (Write || WE_mem) ? PCPlus4 : PCNext; 
+     end
+     
+-    //selector de salto
+-    wire [9:0] jumper;
+-    assign jumper = ImmSrc[0] ? PC : RD1_reg[9:0];
+-    
+-    assign PCTarget = Immextend[9:0] + jumper;
+-   
+-    
++    // Branch/JAL son relativos al PC; JALR usa rs1 y limpia el bit 0.
++    wire [31:0] PCTarget_full;
++    assign PCTarget_full = Immextend + ((op == 7'b1100111) ? RD1_reg : PC);
++    assign PCTarget = (op == 7'b1100111) ? (PCTarget_full & 32'hfffffffe) : PCTarget_full;
++
+     always @(*) begin
+         case (ResultSrc)
+             2'b00: RESULT = ALUResult;
+             2'b01: RESULT = ReadData;
+             2'b10: RESULT = PCPlus4;
+-            2'b11: RESULT = Immextend;
++            2'b11: RESULT = (op == 7'b0010111) ? PC + Immextend : Immextend;
+             default: RESULT = 32'b0;
+         endcase
+     end
+--- Entrega_Monociclo/Modulos/RV32I.v
++++ Corregido/Modulos/RV32I.v
+@@ -1,7 +1,7 @@
+ `timescale 1ns / 1ps
+ //////////////////////////////////////////////////////////////////////////////////
+ 
+-module RV32I(
++module RV32I #(parameter MEM_ADDR_BITS = 16)(
+     input clk,
+     input WE_mem,
+     input [31:0] WD_mem,
+@@ -9,13 +9,13 @@
+     output reg [31:0] RESULT
+     );
+     
+-    reg [9:0] PC;
++    reg [31:0] PC;
+     wire [31:0] instr;
+     
+-    Instruction_memory ins_mem(
++    Instruction_memory #(.N(MEM_ADDR_BITS)) ins_mem(
+         .clk(clk),
+         .WE(WE_mem),
+-        .A(PC[9:0]),
++        .A(PC),
+         .WD(WD_mem),
+         .RD(instr)
+     );
+@@ -56,7 +56,7 @@
+     
+     regfile RegFile(
+         .clk(clk),
+-        .WE(RegWrite),
++        .WE(RegWrite && !Reset && !WE_mem),
+         .A1(instr[19:15]),
+         .A2(instr[24:20]),
+         .A3(instr[11:7]),
+@@ -99,12 +99,13 @@
+     
+     wire [31:0] ReadData;
+     
+-    Data_memory DataMem(
++    Data_memory #(.N(MEM_ADDR_BITS)) DataMem(
+         .clk(clk),           
+-        .WE(MemWrite),            
+-        .A(ALUResult[9:0]),  
++        .WE(MemWrite && !Reset && !WE_mem),            
++        .A(ALUResult),  
+         .WD(RD2_reg), 
+-        .RD(ReadData)
++        .RD(ReadData),
++        .funct3(funct3)
+     );
+     
+     //Contador del programa
+@@ -119,25 +120,20 @@
+         if (Reset)
+             PC <= 0;
+         else
+-            PC <= PCNext; 
++            PC <= WE_mem ? PCPlus4 : PCNext; 
+     end
+     
+-    //selector de salto
+-    wire [31:0] jumper;
+-    assign jumper = ImmSrc[0] ? {{22{1'b0}}, PC} : RD1_reg;  // Extender PC a 32 bits
+-    
+-    // Suma completa y luego truncar a 10 bits para direccionamiento
++    // Branch/JAL son relativos al PC; JALR usa rs1 y limpia el bit 0.
+     wire [31:0] PCTarget_full;
+-    assign PCTarget_full = Immextend + jumper;
+-    assign PCTarget = PCTarget_full[31:0];  // Mantener 32 bits, el truncado se hace al usar PC[9:0]
+-   
+-    
++    assign PCTarget_full = Immextend + ((op == 7'b1100111) ? RD1_reg : PC);
++    assign PCTarget = (op == 7'b1100111) ? (PCTarget_full & 32'hfffffffe) : PCTarget_full;
++
+     always @(*) begin
+         case (ResultSrc)
+             2'b00: RESULT = ALUResult;
+             2'b01: RESULT = ReadData;
+             2'b10: RESULT = PCPlus4;
+-            2'b11: RESULT = Immextend;
++            2'b11: RESULT = (op == 7'b0010111) ? PC + Immextend : Immextend;
+             default: RESULT = 32'b0;
+         endcase
+     end
+--- Entrega_Monociclo/Modulos/zero_extend_comp.v
++++ Corregido/Modulos/zero_extend_comp.v
+@@ -1,39 +1,20 @@
+ `timescale 1ns / 1ps
+ module zero_extend_comp(
+-    input  wire [31:0] diff,
+-    input  wire [2 :0] funct3,
+-    output wire [31:0] result
++    input wire [31:0] A, B,
++    input wire [2:0] funct3,
++    output reg [31:0] result
+ );
+-
+-    wire less, not_equal, equal, geq, slt;
+-
+-    assign slt = diff[31];
+-
+-    // OR 32?1 (ya la tienes implementada)
+-    wire or_out;
+-    or1 or1_inst ( 
+-        .a(diff),   
+-        .y(or_out)  
+-    );
+-
+-    assign equal     = ~or_out;
+-    assign not_equal = or_out;
+-
+-    assign less      = slt;
+-    assign geq       = ~slt;
+-
+-    reg [31:0] comp_result;
+     always @(*) begin
+         case (funct3)
+-            3'b000: comp_result = {31'b0, equal};     // >=
+-            3'b001: comp_result = {31'b0, not_equal}; // !=
+-            3'b100: comp_result = {31'b0, less};      // <
+-            3'b101: comp_result = {31'b0, geq};       // >=
+-            default: comp_result = 32'b0;       //cualquier cosa
++            3'b000: result = {31'b0, A == B};
++            3'b001: result = {31'b0, A != B};
++            3'b010: result = {31'b0, $signed(A) < $signed(B)};
++            3'b011: result = {31'b0, A < B};
++            3'b100: result = {31'b0, $signed(A) < $signed(B)};
++            3'b101: result = {31'b0, $signed(A) >= $signed(B)};
++            3'b110: result = {31'b0, A < B};
++            3'b111: result = {31'b0, A >= B};
++            default: result = 32'b0;
+         endcase
+     end
+-
+-    assign result = comp_result;
+-
+ endmodule
+-

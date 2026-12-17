@@ -1,0 +1,44 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/ALU_decoder.v" into library work
+INFO: [VRFC 10-311] analyzing module ALU_decoder
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/alu_top.v" into library work
+INFO: [VRFC 10-311] analyzing module alu_top
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/and32.v" into library work
+INFO: [VRFC 10-311] analyzing module and32
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/Control_Unit.v" into library work
+INFO: [VRFC 10-311] analyzing module Control_Unit
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/Data_memory.v" into library work
+INFO: [VRFC 10-311] analyzing module Data_memory
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/ImmExt.v" into library work
+INFO: [VRFC 10-311] analyzing module ImmExt
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/Instruction_memory.v" into library work
+INFO: [VRFC 10-311] analyzing module Instruction_memory
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/Main_decoder.v" into library work
+INFO: [VRFC 10-311] analyzing module Main_decoder
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/mux2_1.v" into library work
+INFO: [VRFC 10-311] analyzing module mux2_1
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/mux8_1_32.v" into library work
+INFO: [VRFC 10-311] analyzing module mux8_1_32
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/My_memory.v" into library work
+INFO: [VRFC 10-311] analyzing module My_memory
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/or1.v" into library work
+INFO: [VRFC 10-311] analyzing module or1
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/or32.v" into library work
+INFO: [VRFC 10-311] analyzing module or32
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/regfile.v" into library work
+INFO: [VRFC 10-311] analyzing module regfile
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/RV32_loader.v" into library work
+INFO: [VRFC 10-311] analyzing module RV32_loader
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/RV32I.v" into library work
+INFO: [VRFC 10-311] analyzing module RV32I
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/shifter_top.v" into library work
+INFO: [VRFC 10-311] analyzing module shifter_top
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/xor32.v" into library work
+INFO: [VRFC 10-311] analyzing module xor32
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Modulos/zero_extend_comp.v" into library work
+INFO: [VRFC 10-311] analyzing module zero_extend_comp
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Simu/tb_regfile.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_regfile
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Simu/tb_RV32_loader.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_RV32_loader
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Entrega_Monociclo/Simu/tb_RV32_run.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_RV32_run

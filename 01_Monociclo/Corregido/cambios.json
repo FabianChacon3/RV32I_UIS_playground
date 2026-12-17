@@ -1,0 +1,52 @@
+[
+  {
+    "archivo": "ALU_decoder.v",
+    "sha256_original": "11c7861c515dd8d44de096a9ea294ec69c794c6aa5d85574d4fea902a06d4319",
+    "sha256_corregido": "e70c7354a29c49191df6f65e94d87a5f1559bc29068f4c64799a2dd11266794a"
+  },
+  {
+    "archivo": "alu_top.v",
+    "sha256_original": "ff2a8fefaed0b8f5f7fd5e5f0a1ecdaab4e68f7ea55d6e35e60aaa0957fcd993",
+    "sha256_corregido": "8a344f5cd58d853dccccf2801e4b1731bbbc8d1a9dba41e5c79dcf1c7bd47775"
+  },
+  {
+    "archivo": "Control_Unit.v",
+    "sha256_original": "5513959315363e49001bcef4fcab9e8223fc43f9ef0748ead9358ea7fce4b599",
+    "sha256_corregido": "080b532fea50a20b1def9f035d0335e71495b8e1a023ece2b1d334ada9ec1662"
+  },
+  {
+    "archivo": "Data_memory.v",
+    "sha256_original": "a9b2843bf3020b62304e850df1934cf8826073749d612e99059e3086406ff87b",
+    "sha256_corregido": "3ef9b5ca2730adce8003c2204e0c4063c9dc3b73dcaaf233bcdf374b83e1f08a"
+  },
+  {
+    "archivo": "Instruction_memory.v",
+    "sha256_original": "e757db8894ba8b39ec85a087d107066a5a65a6e8918d22f613b1d284c359ee87",
+    "sha256_corregido": "e92ca9f4e48494f04152051a8aaef1df4be765543b697a6adce1e6e2976cc63c"
+  },
+  {
+    "archivo": "Main_decoder.v",
+    "sha256_original": "15a80b56e87f3e014495340a62779cab9328099137e01b0fd4c31e743b856838",
+    "sha256_corregido": "8c976fecbf5d6da12c4adb48b314c50ef891c2c215130ad2185270f1083cd27a"
+  },
+  {
+    "archivo": "regfile.v",
+    "sha256_original": "c348f708129434fba025a2b651341f4869b4a9685854e33c2100198a04355f7d",
+    "sha256_corregido": "699bc946ae46f37df9bcc61c1285802948ca325ebacecff5d3390835d1ff0130"
+  },
+  {
+    "archivo": "RV32_loader.v",
+    "sha256_original": "b5d76a82520859906d033c98c6e843a716c8f8cf50eaafac98a2b7b155fd642e",
+    "sha256_corregido": "af46aacd16cddb69ba1d2d173b020465bdd40570d192eb8296729c0efc5f3dd5"
+  },
+  {
+    "archivo": "RV32I.v",
+    "sha256_original": "5face79a961b5696feb5f68e1032689873fb4192cf5dc496122ea60cd061da9a",
+    "sha256_corregido": "30c3d8c151cf51e31b1e700aec749f2bef40832ee33e421fc140f83ed2ce88f6"
+  },
+  {
+    "archivo": "zero_extend_comp.v",
+    "sha256_original": "5bdf51f47cfcda8b4106c701cbadbe6de1b78ca123430016f1965ee475272148",
+    "sha256_corregido": "807f8d23e1ebb49f07183a56ef40c65659a7c4903cd09e62313c87c1e3723062"
+  }
+]

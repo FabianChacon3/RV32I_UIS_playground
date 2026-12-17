@@ -1,0 +1,4 @@
+[submodule "riscv-tests"]
+	path = 01_Monociclo/Verificacion_RV32I/vendor/riscv-tests
+	url = https://github.com/riscv-software-src/riscv-tests.git
+	shallow = true

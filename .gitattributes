@@ -1,1 +1,10 @@
 To-Be-Study/Comparative[[:space:]]DC-DC[[:space:]]converters[[:space:]]in[[:space:]]PV[[:space:]]using[[:space:]]different[[:space:]]MPPT.pdf filter=lfs diff=lfs merge=lfs -text
+
+# Preservar bytes de fuentes y evidencias cuyos SHA-256 se documentan.
+*.v -text
+*.sv -text
+*.h -text
+*.ld -text
+*.png binary
+*.zip binary
+*.wdb binary
