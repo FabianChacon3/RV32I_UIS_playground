@@ -1,6 +1,0 @@
-INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Verificacion_RV32I/tb_regresion.sv" into library work
-INFO: [VRFC 10-311] analyzing module tb_regresion
-INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Verificacion_RV32I/tb_carga.sv" into library work
-INFO: [VRFC 10-311] analyzing module tb_carga
-INFO: [VRFC 10-2263] Analyzing SystemVerilog file "D:/25-II/1.Arquitectura/LABS/01_Monociclo/Verificacion_RV32I/tb_riscv_tests.sv" into library work
-INFO: [VRFC 10-311] analyzing module tb_riscv_tests

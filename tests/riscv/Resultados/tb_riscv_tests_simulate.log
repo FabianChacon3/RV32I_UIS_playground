@@ -1,0 +1,88 @@
+#-----------------------------------------------------------
+# xsim v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Thu Dec 17 17:55:23 2026
+# Process ID         : 2668
+# Current directory  : D:/25-II/1.Arquitectura/LABS/tests/riscv/Resultados
+# Command line       : xsim.exe -log tb_riscv_tests_simulate.log -mode tcl -source {xsim.dir/tb_riscv_tests/xsim_script.tcl}
+# Log file           : D:/25-II/1.Arquitectura/LABS/tests/riscv/Resultados/tb_riscv_tests_simulate.log
+# Journal file       : D:/25-II/1.Arquitectura/LABS/tests/riscv/Resultados\xsim.jou
+# Running On         : FabianCh
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : AMD Ryzen AI 7 350 w/ Radeon 860M              
+# CPU Frequency      : 1996 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 16
+# Host memory        : 16233 MB
+# Swap memory        : 21579 MB
+# Total Virtual      : 37813 MB
+# Available Virtual  : 10921 MB
+#-----------------------------------------------------------
+source xsim.dir/tb_riscv_tests/xsim_script.tcl
+# xsim {tb_riscv_tests} -autoloadwcfg -tclbatch {tb_riscv_tests.tcl}
+Time resolution is 1 ps
+source tb_riscv_tests.tcl
+## log_wave /tb_riscv_tests/core/PC
+## log_wave /tb_riscv_tests/core/instr
+## log_wave /tb_riscv_tests/core/ALUResult
+## log_wave /tb_riscv_tests/core/WD3_reg
+## log_wave /tb_riscv_tests/core/RegWrite
+## log_wave /tb_riscv_tests/core/MemWrite
+## run 9 ms
+Cargando program_ram0.mem ...
+Cargando program_ram1.mem ...
+Cargando program_ram2.mem ...
+Cargando program_ram3.mem ...
+Cargando program_ram0.mem ...
+Cargando program_ram1.mem ...
+Cargando program_ram2.mem ...
+Cargando program_ram3.mem ...
+TEST_PASS rv32ui-simple core=PASS loader=PASS cycles=4
+TEST_PASS rv32ui-add core=PASS loader=PASS cycles=428
+TEST_PASS rv32ui-addi core=PASS loader=PASS cycles=205
+TEST_PASS rv32ui-and core=PASS loader=PASS cycles=448
+TEST_PASS rv32ui-andi core=PASS loader=PASS cycles=161
+TEST_PASS rv32ui-auipc core=PASS loader=PASS cycles=21
+TEST_PASS rv32ui-beq core=PASS loader=PASS cycles=254
+TEST_PASS rv32ui-bge core=PASS loader=PASS cycles=272
+TEST_PASS rv32ui-bgeu core=PASS loader=PASS cycles=297
+TEST_PASS rv32ui-blt core=PASS loader=PASS cycles=254
+TEST_PASS rv32ui-bltu core=PASS loader=PASS cycles=279
+TEST_PASS rv32ui-bne core=PASS loader=PASS cycles=254
+TEST_PASS rv32ui-fence core=PASS loader=PASS cycles=64
+TEST_PASS rv32ui-jal core=PASS loader=PASS cycles=18
+TEST_PASS rv32ui-jalr core=PASS loader=PASS cycles=78
+TEST_PASS rv32ui-lb core=PASS loader=PASS cycles=216
+TEST_PASS rv32ui-lbu core=PASS loader=PASS cycles=216
+TEST_PASS rv32ui-lh core=PASS loader=PASS cycles=232
+TEST_PASS rv32ui-lhu core=PASS loader=PASS cycles=241
+TEST_PASS rv32ui-lw core=PASS loader=PASS cycles=246
+TEST_PASS rv32ui-ld_st core=PASS loader=PASS cycles=926
+TEST_PASS rv32ui-lui core=PASS loader=PASS cycles=28
+TEST_PASS rv32ui-ma_data core=PASS loader=PASS cycles=343
+TEST_PASS rv32ui-or core=PASS loader=PASS cycles=451
+TEST_PASS rv32ui-ori core=PASS loader=PASS cycles=168
+TEST_PASS rv32ui-sb core=PASS loader=PASS cycles=417
+TEST_PASS rv32ui-sh core=PASS loader=PASS cycles=470
+TEST_PASS rv32ui-sw core=PASS loader=PASS cycles=477
+TEST_PASS rv32ui-st_ld core=PASS loader=PASS cycles=446
+TEST_PASS rv32ui-sll core=PASS loader=PASS cycles=456
+TEST_PASS rv32ui-slli core=PASS loader=PASS cycles=204
+TEST_PASS rv32ui-slt core=PASS loader=PASS cycles=422
+TEST_PASS rv32ui-slti core=PASS loader=PASS cycles=200
+TEST_PASS rv32ui-sltiu core=PASS loader=PASS cycles=200
+TEST_PASS rv32ui-sltu core=PASS loader=PASS cycles=422
+TEST_PASS rv32ui-sra core=PASS loader=PASS cycles=475
+TEST_PASS rv32ui-srai core=PASS loader=PASS cycles=219
+TEST_PASS rv32ui-srl core=PASS loader=PASS cycles=469
+TEST_PASS rv32ui-srli core=PASS loader=PASS cycles=213
+TEST_PASS rv32ui-sub core=PASS loader=PASS cycles=420
+TEST_PASS rv32ui-xor core=PASS loader=PASS cycles=450
+TEST_PASS rv32ui-xori core=PASS loader=PASS cycles=170
+SUITE_PASS tests=42 executions=84
+$finish called at time : 123186 ns : File "D:/25-II/1.Arquitectura/LABS/tests/riscv/tb_riscv_tests.sv" Line 78
+## quit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 17 17:55:28 2026...
