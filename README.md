@@ -41,6 +41,18 @@ GCC 13.3 (`-march=rv32i -mabi=ilp32`) y XSim 2024.2:
 
 Las capturas son extractos renderizados de transcripciones reales. El reporte enlaza los logs completos y las ondas WDB.
 
+## Referencia ISA independiente: Spike
+
+El mismo ELF se ejecuto en Spike y se comparo por instruccion contra cada top: **84 comparaciones PASS y 24 468 instrucciones contrastadas**. Se comprobaron PC, instruccion, siguiente PC, escritura de registros y operaciones de memoria. Diez controles negativos confirmaron que el comparador detecta trazas alteradas.
+
+[Flujo Spike y evidencias](tests/spike/README.md). No se modifico el RTL para esta etapa.
+
+```powershell
+python tests/spike/run.py --build-spike
+```
+
+La primera ejecucion requiere Docker Desktop iniciado e Internet para construir Spike. Las siguientes usan la imagen local. El reporte explica las condiciones del entorno y sus limites.
+
 ## Reproducir
 
 Requisitos: Python 3, Git, GCC/binutils RISC-V y Vivado/XSim en PATH. La ubicacion del compilador puede configurarse con `--toolchain`.

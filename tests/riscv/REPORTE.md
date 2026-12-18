@@ -66,7 +66,7 @@ El encabezado local define el punto de entrada, TESTNUM=x3 y las macros de fin. 
 
 El banco precarga las imágenes compiladas en las memorias de ambos tops y ejecuta cada programa desde PC=0. La precarga jerárquica sirve sólo para inicializar código y datos; los cálculos, cargas, almacenes y comparaciones se ejecutan en el RTL. Los registros se inicializan a cero para una corrida reproducible; no se verificó la independencia frente a otros estados iniciales permitidos por la TVM.
 
-Se detectan valores X en writeback, PCs inválidos, divergencias entre tops y timeouts. El límite es de 20 000 ciclos por programa. La comparación entre tops comprueba consistencia entre implementaciones; la comprobación funcional principal corresponde a los valores esperados codificados en las fuentes upstream. No se ejecutó Spike ni se hizo comparación diferencial contra un modelo ISA externo.
+Se detectan valores X en writeback, PCs inválidos, divergencias entre tops y timeouts. El límite es de 20 000 ciclos por programa. La comparación entre tops comprueba consistencia entre implementaciones; la comprobación funcional principal corresponde a los valores esperados codificados en las fuentes upstream. La validacion inicial descrita aqui no uso Spike. La etapa posterior incorpora una [comparacion diferencial contra Spike](../spike/README.md).
 
 Además, `tb_carga.sv` carga un programa por `WE_mem`/`WD_mem`, comprueba que cargar no ejecuta instrucciones, verifica ADDI/SW/LW después del reinicio y confirma que Reset bloquea las escrituras en DMEM. También comprueba el rechazo de direcciones de IMEM desalineadas o fuera del mapa.
 

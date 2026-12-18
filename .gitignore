@@ -32,3 +32,8 @@
 !/tests/riscv/Resultados/resumen.json
 !/tests/riscv/Resultados/*.wdb
 /docs/auditoria/Evidencias/ejecucion_completa.txt
+/tests/spike/vendor/
+/tests/spike/Resultados/*
+!/tests/spike/Resultados/resumen.json
+!/tests/spike/Resultados/resultados.csv
+!/tests/spike/Resultados/evidencias.zip

@@ -37,6 +37,7 @@ def git(*args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--trace", action="store_true", help="Export architectural traces for Spike comparison")
     parser.add_argument("--toolchain", type=Path,
                         default=Path(r"C:\Xilinx\Vitis\2024.2\gnu\riscv\nt\riscv64-unknown-elf\bin"))
     args = parser.parse_args()
@@ -104,7 +105,8 @@ def main():
         script = RUN / f"{top}.tcl"
         script.write_text("\n".join([*waves, f"run {runtime}", "quit"]) + "\n", encoding="ascii")
         print(f"SIMULATING {top}", flush=True)
-        command([xsim_tools["xsim"], top, "-tclbatch", script.name, "-log", f"{top}_simulate.log"],
+        extra = ["-testplusarg", "TRACE"] if args.trace and top == "tb_riscv_tests" else []
+        command([xsim_tools["xsim"], top, "-tclbatch", script.name, "-log", f"{top}_simulate.log", *extra],
                 RUN / f"{top}_simulate_console.log", timeout=300)
         text = (RUN / f"{top}_simulate.log").read_text(encoding="utf-8", errors="replace")
         logs[top] = text
@@ -133,6 +135,9 @@ def main():
         "excluded": {"fence_i": "Zifencei extension, outside -march=rv32i; self-modifying code requires coherent I/D memory"},
         "directed_checks": 418,
         "loading_reset_map_checks": 27,
+        "testbench_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in ROOT.glob("tb_*.sv")},
+        "trace_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                         for p in RUN.glob("*.csv") if args.trace and p.name != "resultados.csv"},
         "rtl_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
         "environment_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / "env").iterdir()},
         "elf_sha256": {n: hashlib.sha256((BUILD / f"{n}.elf").read_bytes()).hexdigest() for n in names},
