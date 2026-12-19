@@ -37,3 +37,4 @@
 !/tests/spike/Resultados/resumen.json
 !/tests/spike/Resultados/resultados.csv
 !/tests/spike/Resultados/evidencias.zip
+/tests/pipeline/build/

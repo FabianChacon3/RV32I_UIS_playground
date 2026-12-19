@@ -5,21 +5,23 @@ Core RISC-V RV32I desarrollado para Arquitectura de Computadores UIS. La raiz co
 ```text
 core/
   monociclo/       RTL corregido: RV32I y RV32_loader
-  pipeline/        RTL de la entrega pipeline
+  pipeline/        Pipeline RV32I corregido y validado contra Spike
 docs/
   entregas/        Informes Word/PDF entregados
   correcciones/    Diferencias y hashes respecto al monociclo original
   auditoria/       Diagnostico y evidencias anteriores a las correcciones
-  historico/       Fuentes originales del monociclo, sin mezclar con el core activo
+  historico/       Fuentes originales del monociclo y del pipeline
   referencias/    Tabla de instrucciones, notas y XDC heredado
 tests/
   riscv/           Pruebas RV32I, resultados y capturas
-  pipeline/        Memorias de ejemplo de la entrega pipeline
+  pipeline/        Regresión del pipeline, pruebas de riesgos y CPI
 ```
 
 | Empezar por | Contenido |
 | --- | --- |
 | [Core monociclo](core/monociclo/README.md) | Funcionamiento, carga y limites del hardware corregido. |
+| [Core pipeline](core/pipeline/README.md) | Etapas, reenvío, stalls, vaciado y mapa de memoria. |
+| [Pruebas del pipeline](tests/pipeline/README.md) | Fallos reproducidos, comparación contra Spike y recuento de ciclos. |
 | [Documentacion entregada](docs/entregas) | Informes del monociclo y pipeline. |
 | [Reporte de pruebas](tests/riscv/REPORTE.md) | Compilacion, resultados, entorno y exclusiones. |
 | [Auditoria inicial](docs/auditoria/AUDITORIA_MONOCICLO.md) | Fallos anteriores a la correccion. |
@@ -33,7 +35,7 @@ GCC 13.3 (`-march=rv32i -mabi=ilp32`) y XSim 2024.2:
 - **418/418 comprobaciones de regresion.**
 - **27/27 comprobaciones de carga, Reset y direccionamiento.**
 
-`fence_i` queda excluido: pertenece a Zifencei y requiere coherencia entre instrucciones y datos. El pipeline se conserva como entrega independiente y no esta validado por esta suite.
+`fence_i` queda excluido porque pertenece a Zifencei y requiere coherencia entre instrucciones y datos.
 
 ![Regresion y carga](tests/riscv/Capturas/regresion_y_carga.png)
 
@@ -52,6 +54,16 @@ python tests/spike/run.py --build-spike
 ```
 
 La primera ejecucion requiere Docker Desktop iniciado e Internet para construir Spike. Las siguientes usan la imagen local. El reporte explica las condiciones del entorno y sus limites.
+
+## Verificación del pipeline
+
+Los 42 ELF RV32I y un programa dirigido de riesgos pasaron la comparación contra Spike. Coincidieron **12.282 retiros**. Para los 42 programas comunes, el pipeline registró **1,117 ciclos por instrucción**, incluidos llenado, stalls de carga y saltos tomados.
+
+```powershell
+python tests/pipeline/run.py
+```
+
+El [reporte del pipeline](tests/pipeline/README.md) incluye la prueba del diseño original, los resultados por programa y las trazas.
 
 ## Reproducir
 
