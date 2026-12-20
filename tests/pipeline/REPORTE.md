@@ -64,7 +64,7 @@ python tests/pipeline/run.py --negative-checks
 python tests/pipeline/run.py --seed 1
 ```
 
-El modo `--seed` ejecuta esa semilla y el caso dirigido en un directorio propio bajo `build/`. Usa `--toolchain` para indicar otra carpeta con los ejecutables GCC y objcopy de RISC-V. El script compara PC, instrucción, destino de control, escrituras de registros y accesos de memoria con los commits de Spike. Incluye `ma_data` con Spike configurado para accesos desalineados. La cobertura corresponde a los programas probados y excluye `fence_i`, traps y CSRs. Quedan pendientes síntesis, timing y prueba en FPGA.
+El modo `--seed` ejecuta esa semilla y el caso dirigido en un directorio propio bajo `build/`. Al repetir la semilla 16 coincidieron el fuente, los segmentos cargados del ELF y las dos trazas completas. El hash del ELF recompilado varió en la tabla de cadenas, fuera de los segmentos cargados. Usa `--toolchain` para indicar otra carpeta con los ejecutables GCC y objcopy de RISC-V. El script compara PC, instrucción, destino de control, escrituras de registros y accesos de memoria con los commits de Spike. Incluye `ma_data` con Spike configurado para accesos desalineados. La cobertura corresponde a los programas probados y excluye `fence_i`, traps y CSRs. Quedan pendientes síntesis, timing y prueba en FPGA.
 
 ## Evidencias
 
