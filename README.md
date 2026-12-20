@@ -2,7 +2,7 @@
 
 Proyecto de Arquitectura de Computadores UIS con dos implementaciones RV32I. El repositorio contiene los cores, la documentación de entrega, las auditorías y las pruebas.
 
-En la copia local de `LABS`, `_Local/` reúne los talleres, los archivos de assembly, los ZIP originales y las copias de trabajo. Git excluye esa carpeta desde la raíz.
+En la copia local de `LABS`, `_Local/` reúne los talleres, las guías de assembly, los ZIP originales y los registros locales. Git excluye esa carpeta desde la raíz.
 
 ```text
 core/
@@ -70,6 +70,8 @@ python tests/pipeline/run.py --negative-checks
 ```
 
 Los microbenchmarks de ALU, cargas y saltos también se ejecutan en Ibex de dos y tres etapas con los mismos ELF RV32I. [Comparación con Ibex](tests/pipeline/ibex/README.md)
+
+El diagnóstico de excepciones síncronas contrasta los traps y los efectos sobre registros y RAM con Spike. [Auditoría de excepciones](docs/auditoria/AUDITORIA_EXCEPCIONES.md)
 
 ## Reproducir
 

@@ -12,6 +12,7 @@ import sys
 from uuid import uuid4
 import zipfile
 
+from excepciones import campaign as exception_campaign
 from ibex import campaign as ibex_campaign
 from stress import BLOCKS, SEEDS, program
 
@@ -44,7 +45,7 @@ def run(args, cwd, log, timeout=180):
     return text
 
 
-def simulate(top, sources, bench, work, memories, *, defines=(), waves=False, plusargs=()):
+def simulate(top, sources, bench, work, memories, *, defines=(), wave_signals="", plusargs=()):
     work.mkdir(parents=True, exist_ok=True)
     tools = {name: shutil.which(name) for name in ("xvlog", "xelab", "xsim")}
     if not all(tools.values()):
@@ -56,10 +57,8 @@ def simulate(top, sources, bench, work, memories, *, defines=(), waves=False, pl
     run([tools["xvlog"], "-sv", *flags, bench], work, work / "compile_bench.txt")
     run([tools["xelab"], top, "-s", top, "-debug", "typical"], work, work / "elaborate.txt")
     args = ["-runall"]
-    if waves:
-        signals = "clk reset loading pcF instructionD operandD baseE stall redirect targetE zeroE " \
-                  "sourceE aluE forwardM storeE addressM readM storeM writeW rdW resultW pins"
-        paths = " ".join(f"/{top}/{signal}" for signal in signals.split())
+    if wave_signals:
+        paths = " ".join(f"/{top}/{signal}" for signal in wave_signals.split())
         (work / "waves.tcl").write_text(f"log_wave {{{paths}}}\nrun 10 us\nquit\n", encoding="ascii")
         args = ["-tclbatch", "waves.tcl", "-wdb", "ondas.wdb"]
     for value in plusargs:
@@ -75,13 +74,15 @@ def active_sources():
 def audit(build):
     bench = REPO / "docs/auditoria/pipeline/tb_auditoria.sv"
     memories = sorted((ROOT / "memoria").glob("*.mem"))
+    signals = ("clk reset loading pcF instructionD operandD baseE stall redirect targetE zeroE "
+               "sourceE aluE forwardM storeE addressM readM storeM writeW rdW resultW pins")
     configurations = [("original", sorted(HISTORICAL.glob("*.v")), ("AUDIT_HISTORICO",)),
                       ("actual", active_sources(), ())]
     checks = {}
     for name, sources, defines in configurations:
         work = build / name
         transcript = simulate("tb_auditoria_pipeline", sources, bench, work, memories,
-                              defines=defines, waves=True)
+                              defines=defines, wave_signals=signals)
         summary = re.search(r"^AUDIT_COMPLETE cases=(\d+) failed_cases=(\d+) checks=(\d+) failed=(\d+)$",
                             transcript, re.M)
         rows = [line.split(",")[1:] for line in transcript.splitlines() if line.startswith("CHECK,")]
@@ -157,6 +158,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--baseline", action="store_true", help="Reproduce the initial two-symptom test")
     mode.add_argument("--audit", action="store_true", help="Run the same diagnostic on archived and active RTL")
+    mode.add_argument("--audit-exceptions", action="store_true", help="Audit precise exception behavior against Spike")
     mode.add_argument("--seed", type=int, help="Replay one stress seed in an isolated output directory")
     mode.add_argument("--ibex", action="store_true", help="Compare architectural traces and isolated benchmarks with Ibex")
     mode.add_argument("--ibex-setup", action="store_true", help="Fetch the pinned reference code and Verilator container")
@@ -175,6 +177,11 @@ def main():
         print(f"Run directory: {build}", flush=True)
         audit(build)
         return
+    if args.audit_exceptions:
+        print(f"Run directory: {build}", flush=True)
+        failed = exception_campaign.audit(build, args.toolchain, active_sources(), run, simulate,
+                                          spike_trace, IMAGE, PIN)
+        sys.exit(int(failed != 0))
     if args.ibex_setup:
         ibex_campaign.setup(BUILD / "ibex-ref", args.ibex_image, build, run)
         print(f"Ibex reference ready in {BUILD / 'ibex-ref'}")

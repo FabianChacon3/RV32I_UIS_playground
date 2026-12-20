@@ -119,6 +119,8 @@ La carpeta `debug/` comprueba una interfaz de depuración accesible con GDB y Op
 
 El [parche de las etapas y la unidad de riesgos](../correcciones/PIPELINE.patch) y el [reporte de corrección](../../tests/pipeline/REPORTE.md) documentan la solución existente. Este pase de auditoría se hizo sobre ambas versiones y no introduce cambios en el RTL.
 
+La [auditoría de excepciones](AUDITORIA_EXCEPCIONES.md) mide el comportamiento del pipeline vigente ante traps síncronos con el entorno de modo M.
+
 ## Reproducción y evidencias
 
 Desde la raíz, con Python y Vivado/XSim 2024.2 en `PATH`:
