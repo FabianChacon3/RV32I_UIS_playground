@@ -77,6 +77,8 @@ La campaña de memoria e interrupciones verifica 12 escenarios de acceso y arbit
 
 El [plan de verificación formal](docs/PLAN_VERIFICACION_FORMAL.md) propone comprobar el retiro preciso, los riesgos del pipeline y la respuesta a interrupciones con propiedades y contraejemplos reproducibles.
 
+La [campaña formal](tests/pipeline/formal/REPORTE.md) registra las propiedades demostradas por inducción y los 41 controles acotados de riscv-formal, junto con las coberturas y el alcance pendiente.
+
 ## Reproducir
 
 La regresión del monociclo usa Python 3, Git, GCC/binutils RISC-V y Vivado/XSim en `PATH`. La ubicación del compilador puede configurarse con `--toolchain`.

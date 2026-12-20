@@ -1,6 +1,6 @@
 # Plan de verificación formal del pipeline RV32I
 
-**Estado · Plan de trabajo.** Todas las propiedades formales están pendientes. La primera meta es demostrar que una instrucción descartada jamás modifica registros, memoria, periféricos ni CSR, incluso cuando coinciden un fallo de memoria, una excepción y una interrupción.
+**Estado · Campaña ejecutada con cierre parcial.** El [reporte de ejecución](../tests/pipeline/formal/REPORTE.md) registra las demostraciones inductivas, los controles acotados de ISA, los testigos, las mutaciones y los puntos abiertos. La meta de cierre completo sigue siendo demostrar que toda instrucción descartada carece de efectos, incluyendo la correspondencia entre aceptación, cancelación y retiro.
 
 ## Alcance y línea base
 
