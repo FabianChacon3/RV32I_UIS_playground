@@ -21,10 +21,11 @@ tests/
 | --- | --- |
 | [Core monociclo](core/monociclo/README.md) | Funcionamiento, carga y limites del hardware corregido. |
 | [Core pipeline](core/pipeline/README.md) | Etapas, reenvío, stalls, vaciado y mapa de memoria. |
-| [Pruebas del pipeline](tests/pipeline/README.md) | Fallos reproducidos, comparación contra Spike y recuento de ciclos. |
+| [Reporte del pipeline](tests/pipeline/REPORTE.md) | Regresión contra Spike, casos dirigidos, semillas y CPI. |
 | [Documentacion entregada](docs/entregas) | Informes del monociclo y pipeline. |
 | [Reporte de pruebas](tests/riscv/REPORTE.md) | Compilacion, resultados, entorno y exclusiones. |
-| [Auditoria inicial](docs/auditoria/AUDITORIA_MONOCICLO.md) | Fallos anteriores a la correccion. |
+| [Auditoría del monociclo](docs/auditoria/AUDITORIA_MONOCICLO.md) | Fallos anteriores a la corrección del monociclo. |
+| [Auditoría del pipeline](docs/auditoria/AUDITORIA_PIPELINE.md) | Fallos originales y cómo reproducirlos. |
 | [Referencias](docs/referencias/README.md) | Material auxiliar y restricciones originales. |
 
 ## Verificacion del monociclo
@@ -57,13 +58,13 @@ La primera ejecucion requiere Docker Desktop iniciado e Internet para construir 
 
 ## Verificación del pipeline
 
-Los 42 ELF RV32I y un programa dirigido de riesgos pasaron la comparación contra Spike. Coincidieron **12.282 retiros**. Para los 42 programas comunes, el pipeline registró **1,117 ciclos por instrucción**, incluidos llenado, stalls de carga y saltos tomados.
+Los **59 programas y 21.254 instrucciones** coincidieron con Spike. La campaña incluye 42 ELF RV32I, un programa dirigido y 16 programas generados por semilla. El banco observó las 16 categorías de riesgo previstas y detectó los tres defectos inyectados. El CPI agregado de los 42 programas comunes es **1,117**.
 
 ```powershell
-python tests/pipeline/run.py
+python tests/pipeline/run.py --negative-checks
 ```
 
-El [reporte del pipeline](tests/pipeline/README.md) incluye la prueba del diseño original, los resultados por programa y las trazas.
+El [reporte del pipeline](tests/pipeline/REPORTE.md) incluye los resultados por programa, las trazas y las pruebas negativas.
 
 ## Reproducir
 

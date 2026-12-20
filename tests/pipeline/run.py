@@ -9,7 +9,10 @@ import shutil
 import struct
 import subprocess
 import sys
+from uuid import uuid4
 import zipfile
+
+from stress import BLOCKS, SEEDS, program
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
@@ -49,48 +52,100 @@ def simulate(top, sources, bench, work, memories):
     return run([tools["xsim"], top, "-runall"], work, work / "simulate.txt")
 
 
+def negative_checks(sources, build, memories):
+    mutations = [
+        ("no_flush", "RV32I_Pipe.v", "pcF <= targetE;\n                validD <= 0;",
+         "pcF <= targetE;\n                validD <= 1;", "ASSERT redirect did not flush"),
+        ("no_load_stall", "Hazard_Unit.v", "assign stall = loadE &&",
+         "assign stall = 1'b0 && loadE &&", "ASSERT load-use decision"),
+        ("old_value_priority", "Hazard_Unit.v", "writeM && rdM != 0 && rdM == rs1E ?",
+         "writeM && rdM != 0 && rdM == rs1E && !(writeW && rdW == rs1E) ?",
+         "ASSERT forwarding rs1"),
+    ]
+    evidence = {}
+    for name, filename, before, after, expected in mutations:
+        work = build / name
+        work.mkdir()
+        original = next(path for path in sources if path.name == filename)
+        source = original.read_text()
+        if source.count(before) != 1:
+            raise RuntimeError(f"Mutation site changed: {name}")
+        modified = work / filename
+        modified.write_text(source.replace(before, after))
+        (work / "tests.txt").write_text("1\nhazards\n", encoding="ascii")
+        try:
+            simulate("tb_pipeline", [modified if p == original else p for p in sources],
+                     ROOT / "tb_pipeline.sv", work, memories)
+        except RuntimeError:
+            log = work / "simulate.txt"
+            if log.exists():
+                match = next((line for line in log.read_text(errors="replace").splitlines()
+                              if line.startswith("Fatal:") and expected in line), None)
+                if match:
+                    evidence[name] = match
+                    print(f"MUTATION_DETECTED {name} {match}", flush=True)
+                    continue
+            raise
+        raise RuntimeError(f"Mutation escaped detection: {name}")
+    return evidence
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", action="store_true", help="Reproduce the original pipeline failure")
+    parser.add_argument("--seed", type=int, help="Replay one stress seed in an isolated output directory")
+    parser.add_argument("--negative-checks", action="store_true",
+                        help="Confirm that three isolated RTL mutations trigger the expected checks")
     parser.add_argument("--toolchain", type=Path,
                         default=Path(r"C:\Xilinx\Vitis\2024.2\gnu\riscv\nt\riscv64-unknown-elf\bin"))
     args = parser.parse_args()
-    RESULTS.mkdir(exist_ok=True)
+    BUILD.mkdir(exist_ok=True)
+    build = BUILD / f"pipeline_{uuid4().hex[:12]}"
+    build.mkdir()
     if args.baseline:
         legacy = REPO / "docs/historico/pipeline"
         text = simulate("tb_baseline", sorted(legacy.glob("*.v")), ROOT / "tb_baseline.v",
-                        BUILD / "baseline", sorted((ROOT / "memoria").glob("*.mem")))
+                        build / "baseline", sorted((ROOT / "memoria").glob("*.mem")))
         if "BASELINE_FAILURE_REPRODUCED" not in text:
             raise RuntimeError("The baseline bench did not reproduce the failure")
         print(next(line for line in text.splitlines() if line.startswith("BASELINE x2=")))
         return
 
-    (RESULTS / "resumen.json").write_text('{"result":"RUNNING"}\n')
-    BUILD.mkdir(exist_ok=True)
-    work = BUILD / "xsim"
+    results = RESULTS if args.seed is None else build
+    results.mkdir(exist_ok=True)
+    print(f"Run directory: {build}", flush=True)
+    work = build / "xsim"
     work.mkdir(exist_ok=True)
     manifest = json.loads((MONO / "Resultados/resumen.json").read_text(encoding="utf-8"))
-    names = ["hazards", *manifest["tests"]]
+    seeds = SEEDS if args.seed is None else (args.seed,)
+    upstream = manifest["tests"] if args.seed is None else []
+    generated = {f"stress_{seed & 0xffffffff:08x}": seed for seed in seeds}
+    names = ["hazards", *upstream, *generated]
     (work / "tests.txt").write_text(f"{len(names)}\n" + "\n".join(names) + "\n", encoding="ascii")
     gcc = args.toolchain / "riscv64-unknown-elf-gcc.exe"
     objcopy = args.toolchain / "riscv64-unknown-elf-objcopy.exe"
     with zipfile.ZipFile(MONO / "artefactos_rv32i.zip") as archive:
-        for name in manifest["tests"]:
+        for name in upstream:
             elf = archive.read(f"build/{name}.elf")
             if sha(elf) != manifest["elf_sha256"][name]:
                 raise RuntimeError(f"Archived ELF differs from the monocycle manifest: {name}")
-            (BUILD / f"{name}.elf").write_bytes(elf)
-    run([gcc, "-march=rv32i", "-mabi=ilp32", "-mno-relax", "-nostdlib", "-static",
-         "-I", MONO / "env", "-T", MONO / "env/link.ld", "-Wl,--no-relax,--build-id=none",
-         ROOT / "hazards.S", "-o", BUILD / "hazards.elf"], BUILD, BUILD / "hazards_compile.txt")
+            (build / f"{name}.elf").write_bytes(elf)
+    assembly = {"hazards": ROOT / "hazards.S"}
+    for name, seed in generated.items():
+        assembly[name] = build / f"{name}.S"
+        assembly[name].write_text(program(seed), encoding="ascii")
+    for name, source in assembly.items():
+        run([gcc, "-march=rv32i", "-mabi=ilp32", "-mno-relax", "-nostdlib", "-static",
+             "-I", MONO / "env", "-T", MONO / "env/link.ld", "-Wl,--no-relax,--build-id=none",
+             source, "-o", build / f"{name}.elf"], build, build / f"{name}_compile.txt")
     for name in names:
-        binary = BUILD / f"{name}.bin"
-        run([objcopy, "-O", "binary", BUILD / f"{name}.elf", binary], BUILD, BUILD / "objcopy.txt")
+        binary = build / f"{name}.bin"
+        run([objcopy, "-O", "binary", build / f"{name}.elf", binary], build, build / "objcopy.txt")
         image = binary.read_bytes()
         if not image or len(image) >= 0xf000:
             raise RuntimeError(f"Image exceeds the program map: {name}")
         words = struct.unpack("<16384I", image.ljust(65536, b"\0"))
-        (BUILD / f"{name}.mem").write_text("".join(f"{word:08x}\n" for word in words), encoding="ascii")
+        (build / f"{name}.mem").write_text("".join(f"{word:08x}\n" for word in words), encoding="ascii")
 
     common = ["Instruction_memory", "My_memory", "Data_memory", "regfile", "ImmExt",
               "Main_decoder", "ALU_decoder", "alu_top", "zero_extend_comp", "shifter_top",
@@ -98,11 +153,22 @@ def main():
     sources = [REPO / f"core/monociclo/{name}.v" for name in common]
     sources += sorted((REPO / "core/pipeline").glob("*.v"))
     memories = sorted((REPO / "docs/historico/monociclo/Simu").glob("*.mem"))
-    print("XSim: pipeline ISA suite and directed hazards", flush=True)
+    print("XSim: ISA programs, directed hazards and seeded stress", flush=True)
     text = simulate("tb_pipeline", sources, ROOT / "tb_pipeline.sv", work, memories)
-    if f"PIPE_SUITE_PASS programs={len(names)}" not in text or "PIPE_IO_PASS" not in text:
+    if (f"PIPE_SUITE_PASS programs={len(names)}" not in text or "PIPE_IO_PASS" not in text
+            or not all(f"PIPE_CANCEL_PASS reset={value}" in text for value in (0, 1))):
         raise RuntimeError("Pipeline simulation did not report all terminal markers")
-    (RESULTS / "xsim.log").write_text(text, encoding="utf-8")
+    properties = re.search(r"PIPE_ASSERTIONS monitored=(\d+) holds=(\d+) flushes=(\d+)", text)
+    if not properties or not all(int(n) for n in properties.groups()):
+        raise RuntimeError("The pipeline transition monitors were not exercised")
+    counts = dict(zip(("monitored", "holds", "flushes"), map(int, properties.groups())))
+    cover = {key: int(value) for key, value in re.findall(
+        r"(\w+)=(\d+)", " ".join(re.findall(r"^PIPE_COVER (.*)$", text, re.M)))}
+    bins = {"load_alu", "load_store_address", "load_store_data", "load_branch", "load_jalr",
+            "m_rs1", "m_rs2", "w_rs1", "w_rs2", "m_priority", "branch_not_taken", "branch_taken",
+            "backward", "discard_store", "discard_write", "cancel_busy"}
+    if cover.keys() != bins or (args.seed is None and any(value == 0 for value in cover.values())):
+        raise RuntimeError(f"Missing required hazard coverage: {cover}")
     metrics = {name: tuple(map(int, (cycles, retired, stalls, redirects)))
                for name, cycles, retired, stalls, redirects in re.findall(
                    r"^PIPE_PASS (\w+) cycles=(\d+) retired=(\d+) stalls=(\d+) redirects=(\d+)", text, re.M)}
@@ -116,52 +182,56 @@ def main():
         raise RuntimeError(f"Unexpected Spike revision: {revision}")
     subprocess.run([*docker, "--entrypoint", "git", IMAGE, "-C", "/src", "diff", "--exit-code"],
                    check=True, timeout=60)
-    mount = f"type=bind,source={BUILD},target=/programs,readonly"
+    mount = f"type=bind,source={build},target=/programs,readonly"
     rows = []
     for name in names:
         rtl = rtl_trace(work / f"{name}.csv")
         cycles, retired, stalls, redirects = metrics[name]
         if len(rtl) != retired:
             raise RuntimeError(f"Trace/retirement count mismatch: {name}")
-        log = BUILD / f"spike_{name}.log"
+        log = build / f"spike_{name}.log"
         reference = run([*docker, "--mount", mount, IMAGE, "--isa=RV32I_zicclsm", "--priv=m",
                          "-m0:65536", "--pc=0", "--disable-dtb", "--no-dm", "--log-commits",
-                         f"--instructions={retired + 1}", f"/programs/{name}.elf"], BUILD, log)
+                         f"--instructions={retired + 1}", f"/programs/{name}.elf"], build, log)
         try:
             compare(rtl, spike_trace(reference))
         except ValueError as error:
             raise RuntimeError(f"First difference in {name}: {error}") from error
-        rows.append(dict(program=name, cycles=cycles, retired=retired, stalls=stalls,
+        rows.append(dict(program=name, seed=generated.get(name), cycles=cycles, retired=retired, stalls=stalls,
                          redirects=redirects, cpi=round(cycles / retired, 6), result="PASS"))
         print(f"DIFF_PASS {name} cycles={cycles} retired={retired} CPI={cycles / retired:.3f}", flush=True)
 
-    with (RESULTS / "resultados.csv").open("w", encoding="utf-8", newline="") as stream:
+    mutations = negative_checks(sources, build, memories) if args.negative_checks else {}
+    (results / "xsim.log").write_text(text, encoding="utf-8")
+    with (results / "resultados.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    with zipfile.ZipFile(RESULTS / "trazas.zip", "w", compression=zipfile.ZIP_DEFLATED) as archive:
+    with zipfile.ZipFile(results / "trazas.zip", "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for name in names:
             archive.write(work / f"{name}.csv", f"rtl/{name}.csv")
-            archive.write(BUILD / f"spike_{name}.log", f"spike/{name}.log")
-        archive.write(BUILD / "hazards.elf", "elf/hazards.elf")
-    suite = rows[1:]
+            archive.write(build / f"spike_{name}.log", f"spike/{name}.log")
+        for name, source in assembly.items():
+            archive.write(source, f"asm/{name}.S")
+            archive.write(build / f"{name}.elf", f"elf/{name}.elf")
+        for name in mutations:
+            archive.write(build / name / "simulate.txt", f"negative/{name}.log")
+    suite = [row for row in rows if row["program"] in upstream]
     total_cycles = sum(row["cycles"] for row in suite)
     total_retired = sum(row["retired"] for row in suite)
     summary = dict(result="PASS", programs=len(rows), upstream_programs=len(suite),
-                   cycles=total_cycles, retired=total_retired, cpi=total_cycles / total_retired,
+                   all_retired=sum(row["retired"] for row in rows), seeds=generated, blocks_per_seed=BLOCKS,
+                   cycles=total_cycles, retired=total_retired, cpi=total_cycles / total_retired if suite else None,
                    stalls=sum(row["stalls"] for row in suite),
                    redirects=sum(row["redirects"] for row in suite), directed=rows[0],
-                   spike_commit=revision, rtl_sha256={p.relative_to(REPO).as_posix(): sha(p.read_bytes()) for p in sources},
-                   elf_sha256={name: sha((BUILD / f"{name}.elf").read_bytes()) for name in names},
-                   traces_sha256=sha((RESULTS / "trazas.zip").read_bytes()))
-    (RESULTS / "resumen.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    print(f"PIPELINE_DIFFERENTIAL_PASS programs={len(rows)} upstream_CPI={summary['cpi']:.3f}")
+                   spike_commit=revision, monitor=counts, hazard_bins=cover, negative_checks=mutations,
+                   rtl_sha256={p.relative_to(REPO).as_posix(): sha(p.read_bytes()) for p in sources},
+                   elf_sha256={name: sha((build / f"{name}.elf").read_bytes()) for name in names},
+                   traces_sha256=sha((results / "trazas.zip").read_bytes()))
+    (results / "resumen.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(f"PIPELINE_DIFFERENTIAL_PASS programs={len(rows)} retired={summary['all_retired']} "
+          f"bins={len(cover)} mutations={len(mutations)}")
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception as error:
-        RESULTS.mkdir(exist_ok=True)
-        (RESULTS / "resumen.json").write_text(json.dumps({"result": "FAIL", "reason": str(error)}, indent=2))
-        raise
+    main()

@@ -3,7 +3,7 @@
   **** SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
   **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
   **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
-  **** Start of session at: Sat Dec 19 18:42:46 2026
+  **** Start of session at: Sat Dec 19 19:30:57 2026
     ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
     ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
 
@@ -16,6 +16,8 @@ Cargando program_ram1.mem ...
 Cargando program_ram2.mem ...
 Cargando program_ram3.mem ...
 PIPE_IO_PASS
+PIPE_CANCEL_PASS reset=1
+PIPE_CANCEL_PASS reset=0
 PIPE_PASS hazards cycles=60 retired=48 stalls=2 redirects=3
 PIPE_PASS simple cycles=8 retired=4 stalls=0 redirects=0
 PIPE_PASS add cycles=464 retired=428 stalls=0 redirects=16
@@ -59,7 +61,27 @@ PIPE_PASS srli cycles=231 retired=213 stalls=0 redirects=7
 PIPE_PASS sub cycles=456 retired=420 stalls=0 redirects=16
 PIPE_PASS xor cycles=486 retired=450 stalls=0 redirects=16
 PIPE_PASS xori cycles=188 retired=170 stalls=0 redirects=7
-PIPE_SUITE_PASS programs=43
-$finish called at time : 138350 ns : File "D:/25-II/1.Arquitectura/LABS/tests/pipeline/tb_pipeline.sv" Line 119
+PIPE_PASS stress_00000001 cycles=746 retired=557 stalls=35 redirects=75
+PIPE_PASS stress_00000002 cycles=754 retired=561 stalls=39 redirects=75
+PIPE_PASS stress_00000003 cycles=759 retired=564 stalls=35 redirects=78
+PIPE_PASS stress_00000004 cycles=755 retired=564 stalls=39 redirects=74
+PIPE_PASS stress_00000005 cycles=762 retired=556 stalls=44 redirects=79
+PIPE_PASS stress_00000006 cycles=760 retired=567 stalls=43 redirects=73
+PIPE_PASS stress_00000007 cycles=757 retired=570 stalls=41 redirects=71
+PIPE_PASS stress_00000008 cycles=763 retired=557 stalls=44 redirects=79
+PIPE_PASS stress_00000009 cycles=750 retired=555 stalls=39 redirects=76
+PIPE_PASS stress_0000000a cycles=749 retired=567 stalls=34 redirects=72
+PIPE_PASS stress_0000000b cycles=735 retired=545 stalls=30 redirects=78
+PIPE_PASS stress_0000000c cycles=758 retired=569 stalls=35 redirects=75
+PIPE_PASS stress_0000000d cycles=745 retired=556 stalls=37 redirects=74
+PIPE_PASS stress_0000000e cycles=755 retired=565 stalls=38 redirects=74
+PIPE_PASS stress_0000000f cycles=757 retired=559 stalls=40 redirects=77
+PIPE_PASS stress_00000010 cycles=752 retired=560 stalls=36 redirects=76
+PIPE_ASSERTIONS monitored=25952 holds=820 flushes=1798
+PIPE_COVER load_alu=304 load_store_address=64 load_store_data=313 load_branch=123 load_jalr=16
+PIPE_COVER m_rs1=4895 m_rs2=2931 w_rs1=2304 w_rs2=658 m_priority=1168
+PIPE_COVER branch_not_taken=1717 branch_taken=1681 backward=1410 discard_store=157 discard_write=1371 cancel_busy=2
+PIPE_SUITE_PASS programs=59
+$finish called at time : 259520 ns : File "D:/25-II/1.Arquitectura/LABS/tests/pipeline/tb_pipeline.sv" Line 272
 exit
-INFO: [Common 17-206] Exiting xsim at Sat Dec 19 18:42:49 2026...
+INFO: [Common 17-206] Exiting xsim at Sat Dec 19 19:31:02 2026...

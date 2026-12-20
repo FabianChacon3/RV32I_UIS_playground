@@ -1,7 +1,27 @@
 {
   "result": "PASS",
-  "programs": 43,
+  "programs": 59,
   "upstream_programs": 42,
+  "all_retired": 21254,
+  "seeds": {
+    "stress_00000001": 1,
+    "stress_00000002": 2,
+    "stress_00000003": 3,
+    "stress_00000004": 4,
+    "stress_00000005": 5,
+    "stress_00000006": 6,
+    "stress_00000007": 7,
+    "stress_00000008": 8,
+    "stress_00000009": 9,
+    "stress_0000000a": 10,
+    "stress_0000000b": 11,
+    "stress_0000000c": 12,
+    "stress_0000000d": 13,
+    "stress_0000000e": 14,
+    "stress_0000000f": 15,
+    "stress_00000010": 16
+  },
+  "blocks_per_seed": 80,
   "cycles": 13664,
   "retired": 12234,
   "cpi": 1.1168873630864804,
@@ -9,6 +29,7 @@
   "redirects": 527,
   "directed": {
     "program": "hazards",
+    "seed": null,
     "cycles": 60,
     "retired": 48,
     "stalls": 2,
@@ -17,6 +38,34 @@
     "result": "PASS"
   },
   "spike_commit": "0d00c02cba00e9cf021ee91ae4d47179021b856c",
+  "monitor": {
+    "monitored": 25952,
+    "holds": 820,
+    "flushes": 1798
+  },
+  "hazard_bins": {
+    "load_alu": 304,
+    "load_store_address": 64,
+    "load_store_data": 313,
+    "load_branch": 123,
+    "load_jalr": 16,
+    "m_rs1": 4895,
+    "m_rs2": 2931,
+    "w_rs1": 2304,
+    "w_rs2": 658,
+    "m_priority": 1168,
+    "branch_not_taken": 1717,
+    "branch_taken": 1681,
+    "backward": 1410,
+    "discard_store": 157,
+    "discard_write": 1371,
+    "cancel_busy": 2
+  },
+  "negative_checks": {
+    "no_flush": "Fatal: ASSERT redirect did not flush F/D at E=00000010",
+    "no_load_stall": "Fatal: ASSERT load-use decision at E=00000004 D=00000008",
+    "old_value_priority": "Fatal: ASSERT forwarding rs1 at E=00000010"
+  },
   "rtl_sha256": {
     "core/monociclo/Instruction_memory.v": "e92ca9f4e48494f04152051a8aaef1df4be765543b697a6adce1e6e2976cc63c",
     "core/monociclo/My_memory.v": "ef77fa068cb8fa67953189ae8aa5cb4ff735a079e34161ab22e53430b1203c83",
@@ -37,7 +86,7 @@
     "core/pipeline/RV32I_Pipe.v": "9231f98bb0521dc6c646fb2bb6f7cbcdca46841a89614da515acd2d8daed2692"
   },
   "elf_sha256": {
-    "hazards": "7039aafdde6c54f0f02150064208e374845447a3af1e359fdb6c37c364e9853c",
+    "hazards": "f0b51c37d9c3d69d41f14dea7e04a4077b50aa1bd09d8bb5973d8cb46494414a",
     "simple": "c842820b01280213d7b02518be6d54374e77712c21624a1a95de956c00b39d6f",
     "add": "64d93af6b9282eb72aa551f1d5039ef7b996b2b3133a1ea2fe070484dd57d0d3",
     "addi": "eb699a4ce6cb974dcd08efec6f5566c171f51744e4c4b6a164f2c10a39433039",
@@ -79,7 +128,23 @@
     "srli": "e4c017b84c25cf545af9ed6beffa866ea0cae229f42292bb9dc626f29a3b463a",
     "sub": "52e7262270c87ac7c38855bc32eb89c316d5a8a5646ab6fbc03c5dab22cb828b",
     "xor": "8437e729d7e9b215adf1d03785e1010fc61726b219903faf5f7939f1846a90a3",
-    "xori": "3a45792ee55d3a86fa9df55bbe6e1469bd869b8a8e82425a79189123ab7e2ad7"
+    "xori": "3a45792ee55d3a86fa9df55bbe6e1469bd869b8a8e82425a79189123ab7e2ad7",
+    "stress_00000001": "c47c11e2417c62a58db727b372ab85439621ba844599cda6e6a0bf95c3b5e620",
+    "stress_00000002": "581a038ce6e86ffe224c1196eb04b3fb37c58c125805a0ffac7c1e57bd4bb23b",
+    "stress_00000003": "e7d413c7ac0471af5163e9e4b1fc6c96b4818974a067eb740275d228d54fa29b",
+    "stress_00000004": "5317a68715099e03647a320d8284dc57532ede32c7d1ac9ae0c3f0981421eadd",
+    "stress_00000005": "f8ecae2172637f1a2945125bd5bf07537e0953eb5d3d3c595147666ed1cfbfd7",
+    "stress_00000006": "e81f1ea79dd44deb58b01e34475d1172b2288597d230fe1ce9aabfd982fa06b3",
+    "stress_00000007": "b8e3faf3bc6caba23dc48393e4dafe05c9cdc7f2c6f01c69d7ed926b4a496466",
+    "stress_00000008": "2554ac3110d5915974a1f449992f2fcab54348b977568f994e196cabebf4322a",
+    "stress_00000009": "75953ac27457d60dece5627341a4c2a51ea7aded0b349d8747fdeffc8446a579",
+    "stress_0000000a": "d384efdc15685a54685d9d2b87c0ecb07b885cc6f5cea8bd6cf574eb95127450",
+    "stress_0000000b": "c2e97b391b6ac472d8dc55877aaf10fc85cfd2b09da2ae541a0f6b7bed59ab83",
+    "stress_0000000c": "f7ecd6e3e69454187a4743c0be76722dec25e1678f76947a39aa67575e91ce5a",
+    "stress_0000000d": "32c96e7ab7a36dd7e642d5d6b120e6feeeab9ebca263b083754b51cd963e35da",
+    "stress_0000000e": "9e768ae06c90b892e5e537b68ac4a8263f59f15331ca54e3d40d764702118efc",
+    "stress_0000000f": "95a73b52ed31436c6117ebdfccf33fce04bc3784ffc87e6beafa7ea2cf172175",
+    "stress_00000010": "9bb4defe912cfc25bfdfd0dc7b7e5615f7fe6cbd5b50f2ae48bdb2e225c6aa41"
   },
-  "traces_sha256": "aa0935a32e13af528f1d81a3a05b54366f81bb5c3d8b235e1126493848d1fb03"
+  "traces_sha256": "c8f104145515e0955a150881ba3a162b2ee2a18239343409c21e15e3894ff791"
 }

@@ -20,4 +20,12 @@ El pipeline reutiliza los módulos de ALU, decodificación, banco de registros y
 
 IMEM y DMEM tienen 64 KiB cada una con `MEM_ADDR_BITS=16`. El PC y las direcciones son de 32 bits. El periférico conserva la ventana de `0x400` a `0x7ff`. La carga por puertos comienza en PC cero. Con `WE_mem=1` se escribe una palabra de `WD_mem` por flanco y avanza el PC de carga. Aplica Reset al terminar para ejecutar desde cero.
 
-Consulta el [reporte de pruebas y rendimiento](../../tests/pipeline/README.md) para reproducir los fallos originales y verificar la versión corregida contra Spike.
+La [auditoría inicial](../../docs/auditoria/AUDITORIA_PIPELINE.md) registra los fallos del RTL entregado. El [diff de correcciones](../../docs/correcciones/PIPELINE.patch) muestra los cambios del top y la unidad de riesgos.
+
+Para repetir la verificación desde la raíz del repositorio, con Vivado, GCC RISC-V y la imagen de Spike disponibles:
+
+```powershell
+python tests/pipeline/run.py --negative-checks
+```
+
+Consulta el [reporte de corrección y pruebas](../../tests/pipeline/REPORTE.md) para resultados, requisitos, entorno y exclusiones.

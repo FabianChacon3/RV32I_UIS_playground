@@ -16,6 +16,116 @@ module tb_pipeline;
     reg [31:0] pc, instr, next_pc, mem_addr, mem_value, rd_value;
     reg [31:0] store_address, store_bytesM, store_bytesW;
     integer store_size;
+    integer monitored = 0;
+    integer hold_checks = 0, flush_checks = 0, inactive_inflight = 0;
+    integer load_sources [0:4]; // ALU, store address, store data, branch, JALR
+    integer bypass_hits [0:4]; // M/rs1, M/rs2, W/rs1, W/rs2, M over W
+    integer wrong_path_stores = 0, wrong_path_writes = 0, backward = 0;
+    integer branch_outcomes [0:1];
+    integer bin_index;
+
+    function automatic uses_rs1(input [6:0] op);
+        uses_rs1 = op inside {7'h33, 7'h13, 7'h03, 7'h23, 7'h63, 7'h67};
+    endfunction
+
+    function automatic uses_rs2(input [6:0] op);
+        uses_rs2 = op inside {7'h33, 7'h23, 7'h63};
+    endfunction
+
+    // Observe inputs before the edge and state after nonblocking assignments.
+    always @(posedge clk) begin : check_transitions
+        reg oldD, oldE, oldM, expected_stall, redirect, frozen;
+        reg needs1, needs2, m1, m2, w1, w2, write_m, write_w;
+        reg [31:0] oldPcF, oldPcD, oldInstrD, oldPcE, oldInstrE, oldPcM, oldInstrM, target;
+        reg [6:0] opD, opE;
+        reg [4:0] rs1E, rs2E, load_rd;
+        oldD = dut.validD; oldE = dut.validE; oldM = dut.validM;
+        oldPcF = dut.pcF; oldPcD = dut.pcD; oldInstrD = dut.instrD;
+        oldPcE = dut.pcE; oldInstrE = dut.instrE; oldPcM = dut.pcM; oldInstrM = dut.instrM;
+        opD = oldInstrD[6:0]; opE = oldInstrE[6:0];
+        load_rd = oldInstrE[11:7];
+        needs1 = uses_rs1(opD) && oldInstrD[19:15] == load_rd;
+        needs2 = uses_rs2(opD) && oldInstrD[24:20] == load_rd;
+        expected_stall = oldD && oldE && opE == 7'h03 && load_rd != 0 && (needs1 || needs2);
+        redirect = dut.redirect;
+        target = dut.targetE;
+        frozen = reset || loading;
+        monitored = monitored + 1;
+        if (frozen) begin
+            if (oldM && dut.validW) inactive_inflight = inactive_inflight + 1;
+            if ({dut.regs.WE, dut.dmem.WE, dut.storeEnable} !== 3'b000)
+                $fatal(1, "ASSERT inactive write at time %t", $time);
+        end else begin
+            if (dut.stall !== expected_stall)
+                $fatal(1, "ASSERT load-use decision at E=%h D=%h", oldPcE, oldPcD);
+            if (dut.storeEnable !== (oldM && oldInstrM[6:0] == 7'h23))
+                $fatal(1, "ASSERT store outside a valid store instruction at M=%h", oldPcM);
+            if (!dut.validW && dut.regs.WE !== 0)
+                $fatal(1, "ASSERT invalid W wrote a register");
+            if (expected_stall) begin
+                hold_checks = hold_checks + 1;
+                case (opD)
+                    7'h23: begin
+                        if (needs1) load_sources[1] = load_sources[1] + 1;
+                        if (needs2) load_sources[2] = load_sources[2] + 1;
+                    end
+                    7'h63: load_sources[3] = load_sources[3] + 1;
+                    7'h67: load_sources[4] = load_sources[4] + 1;
+                    default: load_sources[0] = load_sources[0] + 1;
+                endcase
+            end
+            if (oldE) begin
+                rs1E = oldInstrE[19:15]; rs2E = oldInstrE[24:20];
+                write_m = oldM && dut.regWriteM && oldInstrM[6:0] != 7'h03 && dut.rdM != 0;
+                write_w = dut.validW && dut.regWriteW && dut.rdW != 0;
+                m1 = write_m && dut.rdM == rs1E; m2 = write_m && dut.rdM == rs2E;
+                w1 = write_w && dut.rdW == rs1E; w2 = write_w && dut.rdW == rs2E;
+                if (uses_rs1(opE)) begin
+                    if (dut.forwardA !== (m1 ? 2'b10 : w1 ? 2'b01 : 2'b00))
+                        $fatal(1, "ASSERT forwarding rs1 at E=%h", oldPcE);
+                    if (m1) bypass_hits[0] = bypass_hits[0] + 1;
+                    if (w1 && !m1) bypass_hits[2] = bypass_hits[2] + 1;
+                end
+                if (uses_rs2(opE)) begin
+                    if (dut.forwardB !== (m2 ? 2'b10 : w2 ? 2'b01 : 2'b00))
+                        $fatal(1, "ASSERT forwarding rs2 at E=%h", oldPcE);
+                    if (m2) bypass_hits[1] = bypass_hits[1] + 1;
+                    if (w2 && !m2) bypass_hits[3] = bypass_hits[3] + 1;
+                end
+                if ((uses_rs1(opE) && m1 && w1) || (uses_rs2(opE) && m2 && w2))
+                    bypass_hits[4] = bypass_hits[4] + 1;
+                if (opE == 7'h63)
+                    branch_outcomes[redirect] = branch_outcomes[redirect] + 1;
+            end
+            if (redirect) begin
+                flush_checks = flush_checks + 1;
+                if (target < oldPcE) backward = backward + 1;
+                if (oldD && opD == 7'h23) wrong_path_stores = wrong_path_stores + 1;
+                if (oldD && uses_rs1(opD) && opD != 7'h23 && opD != 7'h63)
+                    wrong_path_writes = wrong_path_writes + 1;
+            end
+        end
+
+        #1;
+        if (dut.regs.r[0] !== 32'b0) $fatal(1, "ASSERT x0 changed");
+        if (frozen) begin
+            if ({dut.validD, dut.validE, dut.validM, dut.validW} !== 4'b0000)
+                $fatal(1, "ASSERT reset/loading did not empty the pipeline");
+        end else begin
+            if (dut.validM !== oldE || dut.validW !== oldM ||
+                (oldE && {dut.pcM, dut.instrM} !== {oldPcE, oldInstrE}) ||
+                (oldM && {dut.pcW, dut.instrW} !== {oldPcM, oldInstrM}))
+                $fatal(1, "ASSERT older instruction lost advancing M/W");
+            if (redirect && ({dut.validD, dut.validE} !== 2'b00 || dut.pcF !== target))
+                $fatal(1, "ASSERT redirect did not flush F/D at E=%h", oldPcE);
+            if (expected_stall && ({dut.pcF, dut.pcD, dut.instrD, dut.validD, dut.validE} !==
+                                   {oldPcF, oldPcD, oldInstrD, oldD, 1'b0}))
+                $fatal(1, "ASSERT load-use did not hold F/D and bubble E");
+            if (!redirect && !expected_stall && (dut.validE !== oldD ||
+                (oldD && {dut.pcE, dut.instrE} !== {oldPcD, oldInstrD})))
+                $fatal(1, "ASSERT decode instruction lost advancing E");
+        end
+    end
 
     task load_port(input [31:0] value);
         begin
@@ -26,7 +136,41 @@ module tb_pipeline;
         end
     endtask
 
+    task cancel_inflight(input bit use_reset);
+        integer wait_cycles;
+        begin
+            reset = 1;
+            repeat (2) @(negedge clk);
+            reset = 0; loading = 1;
+            load_port(32'h04000093); // addi x1,x0,64
+            load_port(32'h02a00113); // addi x2,x0,42
+            load_port(32'h0020a023); // sw x2,0(x1)
+            load_port(32'h0000006f);
+            loading = 0; reset = 1;
+            repeat (2) @(negedge clk);
+            dut.regs.r[2] = 0;
+            dut.dmem.my_mem[16] = 32'hfeedcafe;
+            reset = 0;
+            for (wait_cycles = 0; wait_cycles < 12; wait_cycles = wait_cycles + 1) begin
+                @(negedge clk);
+                if (dut.storeEnable && dut.writeback && dut.rdW == 2) break;
+            end
+            if (wait_cycles == 12) $fatal(1, "Missing both pending writes in reset/load scenario");
+            reset = use_reset; loading = !use_reset; word_in = 32'h00000013;
+            @(negedge clk);
+            if (dut.regs.r[2] !== 0 || dut.dmem.my_mem[16] !== 32'hfeedcafe)
+                $fatal(1, "ASSERT cancellation altered architectural state");
+            loading = 0; reset = 1;
+            $display("PIPE_CANCEL_PASS reset=%0d", use_reset);
+        end
+    endtask
+
     initial begin
+        for (bin_index = 0; bin_index < 5; bin_index = bin_index + 1) begin
+            load_sources[bin_index] = 0;
+            bypass_hits[bin_index] = 0;
+        end
+        branch_outcomes[0] = 0; branch_outcomes[1] = 0;
         // Load through the public port and confirm legacy I/O at 0x400.
         repeat (2) @(negedge clk);
         reset = 0; loading = 1;
@@ -42,6 +186,8 @@ module tb_pipeline;
         if (pins !== 7'd11 || dut.regs.r[2] !== 32'd11)
             $fatal(1, "Pipeline public port or peripheral failed");
         $display("PIPE_IO_PASS");
+        cancel_inflight(1);
+        cancel_inflight(0);
 
         manifest = $fopen("tests.txt", "r");
         if (!manifest) $fatal(1, "Missing manifest");
@@ -115,6 +261,13 @@ module tb_pipeline;
             @(negedge clk);
         end
         $fclose(manifest);
+        $display("PIPE_ASSERTIONS monitored=%0d holds=%0d flushes=%0d", monitored, hold_checks, flush_checks);
+        $display("PIPE_COVER load_alu=%0d load_store_address=%0d load_store_data=%0d load_branch=%0d load_jalr=%0d",
+                 load_sources[0], load_sources[1], load_sources[2], load_sources[3], load_sources[4]);
+        $display("PIPE_COVER m_rs1=%0d m_rs2=%0d w_rs1=%0d w_rs2=%0d m_priority=%0d",
+                 bypass_hits[0], bypass_hits[1], bypass_hits[2], bypass_hits[3], bypass_hits[4]);
+        $display("PIPE_COVER branch_not_taken=%0d branch_taken=%0d backward=%0d discard_store=%0d discard_write=%0d cancel_busy=%0d",
+                 branch_outcomes[0], branch_outcomes[1], backward, wrong_path_stores, wrong_path_writes, inactive_inflight);
         $display("PIPE_SUITE_PASS programs=%0d", count);
         $finish;
     end
