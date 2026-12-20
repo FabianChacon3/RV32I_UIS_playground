@@ -20,7 +20,7 @@ En los 42 ELF de `riscv-tests` se midieron 12.234 retiros en 13.664 ciclos y un 
 - W registra la causa y el PC de la instrucción en `mcause` y `mepc`. `mtval` recibe el destino desalineado, la palabra ilegal o el PC de `EBREAK`, según el caso. `ECALL` deja `mtval` en cero. [Registros de excepción del modo M](https://docs.riscv.org/reference/isa/v20240411/priv/machine.html)
 - El banco de CSR permite configurar `mtvec`, guardar la causa y reanudar con `MRET` desde `mepc`. Las escrituras se aplican en W y el reenvío a E da prioridad a M cuando hay dos escrituras pendientes al mismo CSR. Al tomar un trap, `mstatus` guarda `MIE` en `MPIE` y limpia `MIE`. Al regresar, `MRET` restaura `MIE` desde `MPIE`. [Pila de estado y retorno de excepciones](https://docs.riscv.org/reference/isa/v20240411/priv/machine.html) · [Operaciones de CSR](https://docs.riscv.org/reference/isa/v20240411/unpriv/zicsr.html)
 
-El [parche de RTL](../../../docs/correcciones/EXCEPCIONES.patch) incluye la integración y los dos módulos nuevos. El alcance es modo M con `mtvec` directo, `IALIGN=32` y acceso a `mstatus`, `mtvec`, `mepc`, `mcause` y `mtval`. Los casos fuera de este alcance incluyen interrupciones y fallos de acceso a memoria.
+El [parche de RTL](../../../docs/correcciones/EXCEPCIONES.patch) incluye la integración y los dos módulos nuevos. Esta campaña cubre modo M con `mtvec` directo, `IALIGN=32` y acceso a `mstatus`, `mtvec`, `mepc`, `mcause` y `mtval`. La siguiente campaña documenta por separado los fallos de acceso a memoria y las IRQ de modo M. [Memoria e interrupciones](../memoria_irq/REPORTE.md)
 
 ## Evidencia de precisión
 

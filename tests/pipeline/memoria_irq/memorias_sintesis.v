@@ -1,0 +1,18 @@
+// Preserve the RAM interfaces while measuring the pipeline logic in isolation.
+(* black_box *)
+module Instruction_memory #(parameter N = 16)(
+    input clk, WE,
+    input [31:0] A, WD,
+    output [31:0] RD
+);
+endmodule
+
+(* black_box *)
+module Data_memory #(parameter N = 16, M = 32)(
+    input clk, WE,
+    input [31:0] A,
+    input [M-1:0] WD,
+    output [M-1:0] RD,
+    input [2:0] funct3
+);
+endmodule

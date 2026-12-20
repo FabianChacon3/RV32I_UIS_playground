@@ -14,6 +14,7 @@ import zipfile
 
 from excepciones import campaign as exception_campaign
 from ibex import campaign as ibex_campaign
+from memoria_irq import campaign as memory_irq_campaign
 from stress import BLOCKS, SEEDS, program
 
 ROOT = Path(__file__).resolve().parent
@@ -160,6 +161,7 @@ def main():
     mode.add_argument("--baseline", action="store_true", help="Reproduce the initial two-symptom test")
     mode.add_argument("--audit", action="store_true", help="Run the same diagnostic on archived and active RTL")
     mode.add_argument("--audit-exceptions", action="store_true", help="Audit precise exception behavior against Spike")
+    mode.add_argument("--audit-memory-irq", action="store_true", help="Audit memory access faults and machine IRQs")
     mode.add_argument("--seed", type=int, help="Replay one stress seed in an isolated output directory")
     mode.add_argument("--ibex", action="store_true", help="Compare architectural traces and isolated benchmarks with Ibex")
     mode.add_argument("--ibex-setup", action="store_true", help="Fetch the pinned reference code and Verilator container")
@@ -182,6 +184,11 @@ def main():
         print(f"Run directory: {build}", flush=True)
         failed = exception_campaign.audit(build, args.toolchain, active_sources(), run, simulate,
                                           spike_trace, IMAGE, PIN)
+        sys.exit(int(failed != 0))
+    if args.audit_memory_irq:
+        print(f"Run directory: {build}", flush=True)
+        failed = memory_irq_campaign.audit(build, args.toolchain, active_sources(), run, simulate,
+                                           spike_trace, IMAGE, PIN)
         sys.exit(int(failed != 0))
     if args.ibex_setup:
         ibex_campaign.setup(BUILD / "ibex-ref", args.ibex_image, build, run)

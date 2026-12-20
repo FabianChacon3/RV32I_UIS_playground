@@ -5,7 +5,7 @@ module tb_excepciones;
     localparam CYCLE_LIMIT = 72;
     reg clk = 0, reset = 1;
     wire [6:0] pins;
-    RV32I_Pipe dut(clk, 1'b0, 32'b0, reset, 4'b0, pins);
+    RV32I_Pipe_IRQ dut(clk, 1'b0, 32'b0, reset, 4'b0, 1'b0, 1'b0, 1'b0, pins);
     always #5 clk = ~clk;
 
     reg [31:0] image [0:WORDS-1];

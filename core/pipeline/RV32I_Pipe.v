@@ -1,14 +1,19 @@
 `timescale 1ns / 1ps
 
-module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
+module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16)(
     input clk, WE_mem,
     input [31:0] WD_mem,
     input Reset,
     input [3:0] INPUTSP1,
+    input irqSoftware, irqTimer, irqExternal,
     output reg [6:0] READINGP1
 );
+    localparam [32:0] MEMORY_BYTES = 33'd1 << MEM_ADDR_BITS;
+    // Internal trap codes retain synchronous causes, reserve 12–14 for IRQs,
+    // and use 8 for an empty entry. The core only supports M-mode ECALL.
+    localparam [3:0] NO_TRAP = 4'd8;
     reg [31:0] pcF, pcD, instrD;
-    reg validD;
+    reg validD, fetchFaultD;
     wire [31:0] instrF;
     wire active = !Reset && !WE_mem;
     Instruction_memory #(.N(MEM_ADDR_BITS)) imem(
@@ -39,7 +44,7 @@ module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
     ImmExt immediate(.instr(instrD[31:7]), .instr_4(instrD[4]), .ImmSrc(immSrcD), .imm_ext(immediateD));
 
     reg validE, regWriteE, memWriteE, branchE, jumpE, aluSrcE;
-    reg decodeTrapE, csrAccessE, mretE;
+    reg decodeTrapE, fetchFaultE, csrAccessE, mretE;
     reg [3:0] decodeCauseE;
     reg [31:0] pcE, instrE, operand1E, operand2E, immediateE;
     reg [1:0] resultSrcE;
@@ -47,8 +52,9 @@ module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
     wire [4:0] rs1E = instrE[19:15], rs2E = instrE[24:20], rdE = instrE[11:7];
 
     reg validM, regWriteM, memWriteM, redirectM;
-    reg trapM, csrWriteM;
-    reg [3:0] trapCauseM;
+    reg csrWriteM;
+    reg [3:0] trapCodeM;
+    wire trapM = trapCodeM != NO_TRAP;
     reg [31:0] trapValueM, csrDataM;
     reg [11:0] csrAddrM;
     reg [31:0] pcM, instrM, nextPcM, aluM, storeM, directM;
@@ -57,8 +63,11 @@ module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
     wire [31:0] resultM = resultSrcM == 2'b00 ? aluM : directM;
 
     reg validW, regWriteW, memWriteW, redirectW;
-    reg trapW, csrWriteW;
-    reg [3:0] trapCauseW;
+    reg csrWriteW;
+    reg [3:0] trapCodeW;
+    wire trapW = trapCodeW != NO_TRAP;
+    wire interruptW = &trapCodeW[3:2];
+    wire [3:0] trapCauseW = interruptW ? {trapCodeW[1:0], 2'b11} : trapCodeW;
     reg [31:0] trapValueW, csrDataW;
     reg [11:0] csrAddrW;
     reg [31:0] pcW, instrW, nextPcW, resultW, addressW;
@@ -84,6 +93,10 @@ module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
     wire [2:0] funct3E = instrE[14:12];
     wire [11:0] csrAddrE = mretE ? 12'h300 : instrE[31:20];
     wire [31:0] csrReadE, trapVectorE, returnPcE;
+    wire [2:0] pendingInterrupts = {irqExternal, irqTimer, irqSoftware};
+    wire [2:0] enabledInterruptsE;
+    wire globalInterruptE, irqRequestE;
+    wire [1:0] irqCauseHighE;
     wire [31:0] csrSourceE = funct3E[2] ? {27'b0, rs1E} : srcA;
     wire csrWriteE = mretE || (csrAccessE && (funct3E[1:0] == 2'b01 || rs1E != 0));
     reg [31:0] csrDataE;
@@ -103,8 +116,14 @@ module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
         .clk(clk), .reset(Reset), .addrD(instrD[31:20]), .addrE(csrAddrE),
         .addrM(csrAddrM), .addrW(csrAddrW), .writeM(validM && csrWriteM),
         .writeW(active && validW && csrWriteW), .dataM(csrDataM), .dataW(csrDataW),
-        .trapW(active && trapW), .causeW(trapCauseW), .pcW(pcW), .valueW(trapValueW),
-        .implementedD(csrImplementedD), .readE(csrReadE), .vectorE(trapVectorE), .returnPcE(returnPcE)
+        .trapW(active && trapW), .interruptW(interruptW), .causeW(trapCauseW),
+        .pcW(pcW), .valueW(trapValueW), .pendingInterrupts(pendingInterrupts),
+        .implementedD(csrImplementedD), .readE(csrReadE), .vectorE(trapVectorE), .returnPcE(returnPcE),
+        .globalInterruptE(globalInterruptE), .enabledInterruptsE(enabledInterruptsE)
+    );
+    Machine_Interrupts interrupts(
+        .globalEnable(globalInterruptE), .enabled(enabledInterruptsE), .pending(pendingInterrupts),
+        .request(irqRequestE), .causeHigh(irqCauseHighE)
     );
     wire [31:0] aluE;
     wire zeroE;
@@ -117,18 +136,31 @@ module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
     wire jalrE = instrE[6:0] == 7'h67;
     wire transferE = jumpE || (branchE && !zeroE) || mretE;
     wire [31:0] targetE = mretE ? returnPcE : jalrE ? (aluE & 32'hfffffffe) : relativeE;
-    wire trapE = active && validE && (decodeTrapE || (transferE && targetE[1:0] != 0));
-    wire [3:0] trapCauseE = decodeTrapE ? decodeCauseE : 4'd0;
-    wire [31:0] trapValueE = !decodeTrapE ? targetE : decodeCauseE == 4'd2 ? instrE :
-                             decodeCauseE == 4'd3 ? pcE : 32'b0;
-    wire redirect = validE && transferE && !trapE;
+    wire faultM;
+    wire exceptionE = fetchFaultE || decodeTrapE || (transferE && targetE[1:0] != 0);
+    // Interrupt a valid instruction before it executes, unless an exception takes priority.
+    wire trapE = active && validE && !faultM && (exceptionE || irqRequestE);
+    wire interruptE = trapE && !exceptionE;
+    wire [3:0] exceptionCauseE = fetchFaultE ? 4'd1 : decodeTrapE ? decodeCauseE : 4'd0;
+    wire [3:0] trapCodeE = !trapE ? NO_TRAP : interruptE ? {2'b11, irqCauseHighE} : exceptionCauseE;
+    wire [31:0] trapValueE = interruptE ? 32'b0 : fetchFaultE ? pcE : !decodeTrapE ? targetE :
+                             decodeCauseE == 4'd2 ? instrE : decodeCauseE == 4'd3 ? pcE : 32'b0;
+    wire redirect = validE && transferE && !trapE && !faultM;
     wire [31:0] nextPcE = redirect ? targetE : pcPlus4E;
     wire [31:0] directE = resultSrcE == 2'b10 ? pcPlus4E :
                           instrE[6:0] == 7'h17 ? relativeE : immediateE;
 
-    // Preserve the legacy I/O window, without aliasing it at higher addresses.
+    // Validate the entire footprint before exposing a read result or a store.
     wire ioM = aluM[31:10] == 22'd1;
-    wire storeEnable = active && validM && memWriteM;
+    wire [1:0] lastOffsetM = instrM[13:12] == 0 ? 2'd0 : instrM[13:12] == 1 ? 2'd1 : 2'd3;
+    wire [32:0] lastByteM = {1'b0, aluM} + {31'b0, lastOffsetM};
+    wire startInRamM = {1'b0, aluM} < MEMORY_BYTES;
+    wire endInIoM = lastByteM >= 33'h400 && lastByteM < 33'h800;
+    wire validSpanM = ioM ? endInIoM : !endInIoM && lastByteM < MEMORY_BYTES;
+    assign faultM = active && validM && (memWriteM || resultSrcM == 2'b01) && !validSpanM;
+    wire [31:0] faultAddressM = ioM ? 32'h800 : !startInRamM ? aluM :
+                                endInIoM ? 32'h400 : MEMORY_BYTES[31:0];
+    wire storeEnable = active && validM && memWriteM && !faultM;
     wire [31:0] ramDataM;
     wire [31:0] loadDataM = ioM ? {28'b0, INPUTSP1} : ramDataM;
     Data_memory #(.N(MEM_ADDR_BITS)) dmem(
@@ -138,8 +170,7 @@ module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
     always @(posedge clk)
         if (storeEnable && ioM) READINGP1 <= storeM[6:0];
 
-    // Traps discard F/D and the faulting E instruction. Only their metadata
-    // advances to W, where older instructions have already committed.
+    // M is older than E. A fault there cancels E and sends only M's trap metadata to W.
     always @(posedge clk) begin
         if (Reset) begin
             pcF <= 0;
@@ -147,18 +178,18 @@ module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
             validE <= 0;
             validM <= 0;
             validW <= 0;
-            trapM <= 0;
-            trapW <= 0;
+            trapCodeM <= NO_TRAP;
+            trapCodeW <= NO_TRAP;
         end else if (WE_mem) begin
             pcF <= pcF + 32'd4;
             validD <= 0;
             validE <= 0;
             validM <= 0;
             validW <= 0;
-            trapM <= 0;
-            trapW <= 0;
+            trapCodeM <= NO_TRAP;
+            trapCodeW <= NO_TRAP;
         end else begin
-            if (trapE) begin
+            if (faultM || trapE) begin
                 pcF <= trapVectorE;
                 validD <= 0;
             end else if (redirect) begin
@@ -169,9 +200,10 @@ module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
                 validD <= 1;
                 pcD <= pcF;
                 instrD <= instrF;
+                fetchFaultD <= {1'b0, pcF} >= MEMORY_BYTES;
             end
 
-            validE <= validD && !stall && !redirect && !trapE;
+            validE <= validD && !stall && !redirect && !trapE && !faultM;
             pcE <= pcD;
             instrE <= instrD;
             operand1E <= writeback && rs1D == rdW ? resultW : raw1D;
@@ -186,10 +218,11 @@ module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
             resultSrcE <= resultSrcD;
             decodeTrapE <= decodeTrapD;
             decodeCauseE <= decodeCauseD;
+            fetchFaultE <= fetchFaultD;
             csrAccessE <= csrAccessD;
             mretE <= mretD;
 
-            validM <= validE && !trapE;
+            validM <= validE && !trapE && !faultM;
             pcM <= pcE;
             instrM <= instrE;
             nextPcM <= nextPcE;
@@ -200,14 +233,13 @@ module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
             regWriteM <= regWriteE;
             memWriteM <= memWriteE;
             resultSrcM <= resultSrcE;
-            trapM <= trapE;
-            trapCauseM <= trapCauseE;
+            trapCodeM <= trapCodeE;
             trapValueM <= trapValueE;
             csrWriteM <= csrWriteE;
             csrAddrM <= csrAddrE;
             csrDataM <= csrDataE;
 
-            validW <= validM;
+            validW <= validM && !faultM;
             pcW <= pcM;
             instrW <= instrM;
             nextPcW <= nextPcM;
@@ -216,12 +248,25 @@ module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
             memWriteW <= memWriteM;
             regWriteW <= regWriteM;
             resultW <= resultSrcM == 2'b01 ? loadDataM : resultM;
-            trapW <= trapM;
-            trapCauseW <= trapCauseM;
-            trapValueW <= trapValueM;
+            trapCodeW <= faultM ? (memWriteM ? 4'd7 : 4'd5) : trapCodeM;
+            trapValueW <= faultM ? faultAddressM : trapValueM;
             csrWriteW <= csrWriteM;
             csrAddrW <= csrAddrM;
             csrDataW <= csrDataM;
         end
     end
+endmodule
+
+// Preserve the original pinout for systems that do not connect interrupt sources.
+module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
+    input clk, WE_mem,
+    input [31:0] WD_mem,
+    input Reset,
+    input [3:0] INPUTSP1,
+    output [6:0] READINGP1
+);
+    RV32I_Pipe_IRQ #(.MEM_ADDR_BITS(MEM_ADDR_BITS)) core(
+        .clk(clk), .WE_mem(WE_mem), .WD_mem(WD_mem), .Reset(Reset), .INPUTSP1(INPUTSP1),
+        .irqSoftware(1'b0), .irqTimer(1'b0), .irqExternal(1'b0), .READINGP1(READINGP1)
+    );
 endmodule

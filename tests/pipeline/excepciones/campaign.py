@@ -34,7 +34,7 @@ TOHOST = 0xf000
 SIGNALS = ("clk reset dut/pcF dut/instrF dut/validD dut/pcD dut/validE dut/pcE dut/instrE "
            "dut/redirect dut/targetE dut/validM dut/pcM dut/storeEnable dut/aluM dut/storeM "
            "dut/validW dut/pcW dut/writeback dut/rdW dut/resultW dut/trapE dut/trapM dut/trapW "
-           "dut/trapCauseE dut/trapVectorE dut/trapValueW dut/csrs/mepc dut/csrs/mcause")
+           "dut/exceptionCauseE dut/trapVectorE dut/trapValueW dut/csrs/mepc dut/csrs/mcause")
 OBSERVED = ("escenario ciclo ejecuto_E llego_W redirigio destino_E handler_E fetch_X primer_pc_X "
             "tohost store_anterior store_joven mcause mepc x10 x11 x12 mtval firma_extra estado_retorno "
             "traps_E traps_W").split()

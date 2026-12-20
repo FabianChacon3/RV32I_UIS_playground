@@ -5,7 +5,7 @@ module tb_pipeline;
     reg clk = 0, reset = 1, loading = 0;
     reg [31:0] word_in = 0;
     wire [6:0] pins;
-    RV32I_Pipe dut(clk, loading, word_in, reset, 4'ha, pins);
+    RV32I_Pipe_IRQ dut(clk, loading, word_in, reset, 4'ha, 1'b0, 1'b0, 1'b0, pins);
     always #5 clk = ~clk;
 
     reg [31:0] image [0:WORDS-1];

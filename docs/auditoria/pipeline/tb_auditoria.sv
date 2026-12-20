@@ -4,7 +4,11 @@ module tb_auditoria_pipeline;
     reg clk = 0, reset = 1, loading = 0;
     reg [31:0] loader_word = 32'h00000013;
     wire [6:0] pins;
+`ifdef AUDIT_HISTORICO
     RV32I_Pipe dut(clk, loading, loader_word, reset, 4'hb, pins);
+`else
+    RV32I_Pipe_IRQ dut(clk, loading, loader_word, reset, 4'hb, 1'b0, 1'b0, 1'b0, pins);
+`endif
     always #5 clk = ~clk;
 
     // Map the same observations onto each top. The archived E signal is a

@@ -73,6 +73,8 @@ Los microbenchmarks de ALU, cargas y saltos también se ejecutan en Ibex de dos 
 
 El pipeline pasa 18 casos de excepciones síncronas, CSR de modo M y retorno del manejador contra Spike. [Corrección y pruebas](tests/pipeline/excepciones/REPORTE.md) · [Auditoría inicial](docs/auditoria/AUDITORIA_EXCEPCIONES.md)
 
+La campaña de memoria e interrupciones verifica 12 escenarios de acceso y arbitraje y 9 de IRQ de modo M. Incluye fallos precisos, escrituras en los bordes de RAM y MMIO, prioridad entre fuentes, máscaras y reentrada después de `MRET`. [Diagnóstico](docs/auditoria/AUDITORIA_MEMORIA_INTERRUPCIONES.md) · [Corrección, síntesis y evidencias](tests/pipeline/memoria_irq/REPORTE.md)
+
 ## Reproducir
 
 La regresión del monociclo usa Python 3, Git, GCC/binutils RISC-V y Vivado/XSim en `PATH`. La ubicación del compilador puede configurarse con `--toolchain`.
@@ -86,4 +88,4 @@ python .\tests\riscv\run.py
 
 El submódulo conserva la versión de riscv-tests usada para los ELF. `build/` se regenera en cada ejecución y queda excluido de Git.
 
-Las pruebas corresponden a simulación RTL. Quedan pendientes síntesis, temporización y validación en FPGA de los cores corregidos.
+Las pruebas funcionales se ejecutan en simulación RTL. La medición de área del pipeline usa síntesis fuera de contexto, antes del emplazamiento, el ruteo y la validación en FPGA.
