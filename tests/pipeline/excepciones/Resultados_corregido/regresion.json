@@ -1,0 +1,71 @@
+{
+  "result": "PASS",
+  "programs": 66,
+  "all_retired": 22057,
+  "upstream_programs": 42,
+  "cycles": 13664,
+  "retired": 12234,
+  "cpi": 1.1168873630864804,
+  "monitor": {
+    "monitored": 27117,
+    "holds": 884,
+    "flushes": 1933
+  },
+  "hazard_bins": {
+    "load_alu": 368,
+    "load_store_address": 64,
+    "load_store_data": 313,
+    "load_branch": 123,
+    "load_jalr": 16,
+    "m_rs1": 5101,
+    "m_rs2": 2942,
+    "w_rs1": 2375,
+    "w_rs2": 665,
+    "m_priority": 1296,
+    "branch_not_taken": 1799,
+    "branch_taken": 1745,
+    "backward": 1410,
+    "discard_store": 221,
+    "discard_write": 1442,
+    "cancel_busy": 2
+  },
+  "negative_checks": {
+    "no_flush": "Fatal: ASSERT redirect did not flush F/D at E=00000010",
+    "no_load_stall": "Fatal: ASSERT load-use decision at E=00000004 D=00000008",
+    "old_value_priority": "Fatal: ASSERT forwarding rs1 at E=00000010"
+  },
+  "rtl_sha256": {
+    "core/monociclo/Instruction_memory.v": "e92ca9f4e48494f04152051a8aaef1df4be765543b697a6adce1e6e2976cc63c",
+    "core/monociclo/My_memory.v": "ef77fa068cb8fa67953189ae8aa5cb4ff735a079e34161ab22e53430b1203c83",
+    "core/monociclo/Data_memory.v": "3ef9b5ca2730adce8003c2204e0c4063c9dc3b73dcaaf233bcdf374b83e1f08a",
+    "core/monociclo/regfile.v": "699bc946ae46f37df9bcc61c1285802948ca325ebacecff5d3390835d1ff0130",
+    "core/monociclo/ImmExt.v": "3d0673841388aef88758ca34dd49f25656deb776766277bd343629d1fb0a7f2e",
+    "core/monociclo/Main_decoder.v": "8c976fecbf5d6da12c4adb48b314c50ef891c2c215130ad2185270f1083cd27a",
+    "core/monociclo/ALU_decoder.v": "e70c7354a29c49191df6f65e94d87a5f1559bc29068f4c64799a2dd11266794a",
+    "core/monociclo/alu_top.v": "8a344f5cd58d853dccccf2801e4b1731bbbc8d1a9dba41e5c79dcf1c7bd47775",
+    "core/monociclo/zero_extend_comp.v": "807f8d23e1ebb49f07183a56ef40c65659a7c4903cd09e62313c87c1e3723062",
+    "core/monociclo/shifter_top.v": "48e19d651a6ad3baf90e41058b6b4ee7cb48561e87e75f0235bfe6c9e073869b",
+    "core/monociclo/mux2_1.v": "0e1d06ccbc805f22ea15785bd175f27ed12fc100d0064d3e268819de6129ea3b",
+    "core/monociclo/mux8_1_32.v": "566ed20422a14fe5fda36a594fd4de4fc488bb1375ab9ec66646662f11b407b2",
+    "core/monociclo/and32.v": "4642d3af2fd2d152229e4b7acb36247ca8e11ec6bae9b1d61ddfcc4e4b5a5d4e",
+    "core/monociclo/or32.v": "11cd84d8d00e9b0cae6917eb482751f1408ff66e1e89f2b1a6f127e6441631ce",
+    "core/monociclo/xor32.v": "43bdbd046884fc5e84f0047fef25d3dc5f1fb5287c2ca6457b6c946bfc3393e8",
+    "core/pipeline/Hazard_Unit.v": "b961141d223773473c6c777c9af371a5f43b180badbac892aca8aa3b11f45dcd",
+    "core/pipeline/Machine_CSRS.v": "be98a1a805f901d2fa50e8d5a5555816bb4d41b03d0babed21941736a92aa58a",
+    "core/pipeline/Pipeline_Decoder.v": "895b71aff3e075c539766337cd6937c3d0dfa80208c0e1112ca6b86c96821410",
+    "core/pipeline/RV32I_Pipe.v": "db0e9650802bf3800adc27e543d72fddd505ccc668e47ff1e692d0e99e6d05a5"
+  },
+  "ibex": {
+    "programs": 66,
+    "architectural_instructions_per_core": 22057,
+    "ibex_config": {
+      "BranchTargetALU": 1,
+      "WritebackStage": [
+        0,
+        1
+      ],
+      "RV32M": "None"
+    },
+    "verilator": "Verilator 5.052 2026-09-05 rev v5.052"
+  }
+}

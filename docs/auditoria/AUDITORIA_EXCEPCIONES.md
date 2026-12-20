@@ -2,7 +2,7 @@
 
 ## Dictamen
 
-**FAIL en los siete escenarios que requieren un trap preciso.** Pasaron los tres controles que deben completar la ejecución normal. Esta es la línea base de la depuración del RTL vigente en `core/pipeline`, tomada antes de implementar manejo de excepciones. La [auditoría de riesgos del pipeline](AUDITORIA_PIPELINE.md) cubre el control de flujo y los efectos que ya se habían verificado.
+**FAIL en los siete escenarios que requieren un trap preciso.** Pasaron los tres controles que deben completar la ejecución normal. Esta es la línea base anterior a la implementación de excepciones. Los resultados del RTL vigente y las pruebas ampliadas están en el [reporte de corrección](../../tests/pipeline/excepciones/REPORTE.md).
 
 ## Método y resultados
 
@@ -10,7 +10,7 @@ Se compiló un ELF por escenario con GCC `-march=rv32i_zicsr -mabi=ilp32`, texto
 
 Cada caso comprueba que el store anterior escriba `45` en `0x8000`. Ante un trap, la instrucción que falla debe quedar sin efectos, y el `ADDI` y el `SW` jóvenes deben conservar `x11=0` y `RAM[0x8004]=0`. JAL y JALR con excepción también deben conservar `x10=77`. El banco registra el paso por E y W, el destino, el primer fetch desconocido y los efectos reales. XSim observa un máximo de 72 ciclos activos por caso. La referencia avanza con 72 pasos acotados para seguir ejecutando tras el trap. El resultado estricto compara el estado observable y conserva `mtval` como dato diagnóstico. [RV32I y alineación](https://docs.riscv.org/reference/isa/unpriv/rv32.html) · [Excepciones y registros de modo M](https://docs.riscv.org/reference/isa/priv/machine.html)
 
-| Caso | Spike | Pipeline actual |
+| Caso | Spike | Pipeline auditado |
 | --- | --- | --- |
 | `ECALL` en modo M | Trap, causa 11, `mepc=0x24`. | Llega a W y sigue por el camino normal. El `SW` joven escribe 99. |
 | `EBREAK` | Trap, causa 3, `mepc=0x24`. | Llega a W y el `SW` joven escribe 99. |
@@ -37,7 +37,7 @@ E limpia el bit 0 de JALR, pero la redirección se activa aunque el destino teng
 
 ## Límites y orden de corrección
 
-La campaña cubre estas excepciones síncronas en modo M, con `mtvec` directo y sin interrupciones. Los fallos de acceso a memoria, los accesos de datos desalineados, el retorno del manejador y el conjunto completo de CSRs quedan para campañas propias. Este pase registra el comportamiento del hardware actual.
+La campaña inicial cubrió estas excepciones síncronas en modo M, con `mtvec` directo y sin interrupciones. Las siguientes correcciones se identificaron en ese diagnóstico.
 
 1. Identificar en D las instrucciones ilegales y SYSTEM que requieren trap. Mantener esa condición asociada al PC y a la validez al avanzar a E.
 2. Detectar en E los destinos desalineados de branches tomados y saltos. Dar prioridad al trap de la instrucción válida, bloquear sus efectos y anular los efectos jóvenes mientras M y W concluyen las instrucciones anteriores.
@@ -52,7 +52,7 @@ El comando se ejecuta desde `LABS` con Python, XSim, GCC RISC-V y la imagen loca
 python tests/pipeline/run.py --audit-exceptions
 ```
 
-El ejecutor anuncia `EXCEPTION_AUDIT_COMPLETE` tras comparar los diez casos y devuelve código 1 si hay fallos funcionales. Cada ejecución guarda los resultados bajo `tests/pipeline/build/`. La corrida original del modo `--audit` sigue pasando las 68 comprobaciones del RTL vigente.
+El ejecutor anuncia `EXCEPTION_AUDIT_COMPLETE` y devuelve código 1 si hay fallos funcionales. Cada ejecución guarda los resultados bajo `tests/pipeline/build/`. Con el RTL vigente ejecuta la campaña ampliada. Los archivos de la tabla conservan los resultados previos a la corrección.
 
 | Archivo | Contenido |
 | --- | --- |

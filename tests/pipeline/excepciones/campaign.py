@@ -16,18 +16,28 @@ CASES = {
     "bne_no_tomado": None,
     "jalr_impar_alineado": None,
     "ecall_descartado": None,
+    "mret_reanuda": 11,
+    "mtvec_reenvio_prioridad": 11,
+    "mtvec_desde_lw": 11,
+    "shift_reservado": 2,
+    "jalr_funct3_ilegal": 2,
+    "csr_inexistente": 2,
+    "operaciones_csr": None,
+    "trap_tras_escrituras_csr": 11,
 }
 ADDRESSES = {
     "store_anterior": 0x8000, "store_joven": 0x8004,
     "mcause": 0x8008, "mepc": 0x800c, "x10": 0x8010, "x11": 0x8014,
-    "x12": 0x8018, "mtval": 0x801c,
+    "x12": 0x8018, "mtval": 0x801c, "firma_extra": 0x8020, "estado_retorno": 0x8024,
 }
 TOHOST = 0xf000
 SIGNALS = ("clk reset dut/pcF dut/instrF dut/validD dut/pcD dut/validE dut/pcE dut/instrE "
            "dut/redirect dut/targetE dut/validM dut/pcM dut/storeEnable dut/aluM dut/storeM "
-           "dut/validW dut/pcW dut/writeback dut/rdW dut/resultW")
+           "dut/validW dut/pcW dut/writeback dut/rdW dut/resultW dut/trapE dut/trapM dut/trapW "
+           "dut/trapCauseE dut/trapVectorE dut/trapValueW dut/csrs/mepc dut/csrs/mcause")
 OBSERVED = ("escenario ciclo ejecuto_E llego_W redirigio destino_E handler_E fetch_X primer_pc_X "
-            "tohost store_anterior store_joven mcause mepc x10 x11 x12 mtval").split()
+            "tohost store_anterior store_joven mcause mepc x10 x11 x12 mtval firma_extra estado_retorno "
+            "traps_E traps_W").split()
 
 
 def compile_programs(build, toolchain, run):
@@ -84,16 +94,23 @@ def spike_reference(build, names, symbols, run, parse_trace, image, pin):
         handler_pc = symbols[name]["trap_handler"]
         handler = any(event["pc"] == handler_pc for event in events)
         retired_fault = any(event["pc"] == fault_pc for event in events)
+        resumes = name == "mret_reanuda"
+        runs_younger = resumes or name == "bne_no_tomado"
         wanted = {
-            "tohost": 1 if cause is None else 2, "store_anterior": 45,
-            "store_joven": 99 if name == "bne_no_tomado" else 0,
+            "tohost": 1 if cause is None or resumes else 2, "store_anterior": 45,
+            "store_joven": 99 if runs_younger else 0,
             "mcause": 0xffffffff if cause is None else cause,
             "mepc": 0xffffffff if cause is None else fault_pc,
             "x10": fault_pc + 4 if name == "jalr_impar_alineado" else 77,
-            "x11": 99 if name == "bne_no_tomado" else 0,
+            "x11": 99 if runs_younger else 0,
             "x12": int(name in ("jalr_impar_alineado", "ecall_descartado")),
+            "firma_extra": 0, "estado_retorno": 0,
             "llego_W": int(cause is None), "handler_E": int(cause is not None), "fetch_X": 0,
         }
+        if resumes:
+            wanted.update(firma_extra=0x80, estado_retorno=0x88)
+        elif name == "operaciones_csr":
+            wanted.update(x10=0, x11=3, x12=7, firma_extra=5)
         actual = {field: board[address] for field, address in ADDRESSES.items()}
         actual.update(tohost=board.get(TOHOST), llego_W=int(retired_fault), handler_E=int(handler), fetch_X=0)
         if any(actual[field] != value for field, value in wanted.items()):
@@ -113,7 +130,7 @@ def audit(build, toolchain, sources, run, simulate, parse_trace, image, pin):
             stream.write(f"{name} {addresses['fault_pc']:08x} {addresses['trap_handler']:08x}\n")
     memories = sorted((ROOT.parent / "memoria").glob("*.mem"))
     log = simulate("tb_excepciones", sources, ROOT / "tb_excepciones.sv", work, memories,
-                   wave_signals=SIGNALS)
+                   wave_signals=SIGNALS, wave_duration="16 us")
     observed = [dict(zip(OBSERVED, line.split(",")[1:], strict=True))
                 for line in log.splitlines() if line.startswith("OBS,")]
     if ([row["escenario"] for row in observed] != list(CASES)
@@ -126,15 +143,16 @@ def audit(build, toolchain, sources, run, simulate, parse_trace, image, pin):
     for row in observed:
         name = row["escenario"]
         expected = reference[name]
-        # mtval is diagnostic context. An implementation may legally leave it zero.
         checks = {field: f"{value:08x}" if field in ADDRESSES or field == "tohost" else str(value)
                   for field, value in expected.items()}
-        errors = [field for field, value in checks.items() if field != "mtval" and row[field] != value]
+        expected_traps = str(int(CASES[name] is not None))
+        checks.update(traps_E=expected_traps, traps_W=expected_traps)
+        errors = [field for field, value in checks.items() if row[field] != value]
         verdict = "FAIL" if errors else "PASS"
         rows.append({**row, "pc_caso": f"{symbols[name]['fault_pc']:08x}", "veredicto": verdict,
                      "discrepancias": " ".join(errors),
                      **{f"spike_{key}": value for key, value in checks.items()}})
-        print(f"{verdict} {name}: {' '.join(errors)}".rstrip(), flush=True)
+        print(f"{verdict} {name}" + (f" fields={' '.join(errors)}" if errors else ""), flush=True)
     with (build / "resultados.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()

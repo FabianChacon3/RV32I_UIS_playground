@@ -11,8 +11,10 @@ module tb_excepciones;
     reg [31:0] image [0:WORDS-1];
     reg [31:0] fault_pc, handler_pc;
     reg [31:0] report_value, fault_target, first_unknown_pc;
+    reg [31:0] expected_vector;
     bit reached_e, reached_w, redirected, handler_seen, unknown_fetch, report_seen;
-    integer manifest, count, cycle, trace_file;
+    bit trap_at_edge, older_m_valid;
+    integer manifest, count, cycle, trace_file, traps_e, traps_w;
     string scenario, filename;
 
     initial begin
@@ -23,7 +25,7 @@ module tb_excepciones;
             $fatal(1, "Invalid exception manifest");
         trace_file = $fopen("ciclos.csv", "w");
         if (trace_file == 0) $fatal(1, "Could not open cycle trace");
-        $fdisplay(trace_file, "escenario,ciclo,ns,pcF,instrF,valD,pcD,valE,pcE,instrE,redirect,targetE,valM,pcM,store,dir_store,dato_store,valW,pcW,writeback,rdW,valorW");
+        $fdisplay(trace_file, "escenario,ciclo,ns,pcF,instrF,valD,pcD,valE,pcE,instrE,redirect,targetE,valM,pcM,store,dir_store,dato_store,valW,pcW,writeback,rdW,valorW,trapE,trapM,trapW");
 
         for (int test = 0; test < count; test++) begin
             if ($fscanf(manifest, "%s %h %h", scenario, fault_pc, handler_pc) != 3)
@@ -50,16 +52,29 @@ module tb_excepciones;
             first_unknown_pc = 0;
             report_value = 0;
             cycle = 0;
+            traps_e = 0;
+            traps_w = 0;
             reset = 0;
 
             while (!report_seen && cycle < CYCLE_LIMIT) begin
                 @(posedge clk);
                 cycle++;
-                $fdisplay(trace_file, "%s,%0d,%0t,%08h,%08h,%b,%08h,%b,%08h,%08h,%b,%08h,%b,%08h,%b,%08h,%08h,%b,%08h,%b,%0d,%08h",
+                $fdisplay(trace_file, "%s,%0d,%0t,%08h,%08h,%b,%08h,%b,%08h,%08h,%b,%08h,%b,%08h,%b,%08h,%08h,%b,%08h,%b,%0d,%08h,%b,%b,%b",
                           scenario, cycle, $time, dut.pcF, dut.instrF, dut.validD, dut.pcD,
                           dut.validE, dut.pcE, dut.instrE, dut.redirect, dut.targetE, dut.validM,
                           dut.pcM, dut.storeEnable, dut.aluM, dut.storeM, dut.validW, dut.pcW,
-                          dut.writeback, dut.rdW, dut.resultW);
+                          dut.writeback, dut.rdW, dut.resultW, dut.trapE, dut.trapM, dut.trapW);
+                trap_at_edge = dut.trapE === 1'b1;
+                older_m_valid = dut.validM;
+                expected_vector = dut.trapVectorE;
+                if (trap_at_edge) traps_e++;
+                if (dut.trapW === 1'b1) begin
+                    traps_w++;
+                    if (dut.validW !== 1'b0 || dut.writeback !== 1'b0)
+                        $fatal(1, "Faulting instruction retained a valid writeback in %s", scenario);
+                    if (dut.regs.r[11] !== 0 || dut.dmem.my_mem[32'h8004 >> 2] !== 0)
+                        $fatal(1, "Younger architectural effect before trap retirement in %s", scenario);
+                end
                 if (dut.validE && dut.pcE === fault_pc) begin
                     reached_e = 1;
                     if (dut.redirect === 1'b1) begin
@@ -75,14 +90,18 @@ module tb_excepciones;
                 end
                 if (dut.storeEnable === 1'b1 && dut.aluM === 32'hf000) report_seen = 1;
                 #1;
+                if (trap_at_edge && ({dut.validD, dut.validE, dut.validM, dut.trapM} !== 4'b0001 ||
+                                     dut.validW !== older_m_valid || dut.pcF !== expected_vector))
+                    $fatal(1, "Imprecise trap transition in %s at cycle %0d", scenario, cycle);
                 if (report_seen) report_value = dut.dmem.my_mem[32'hf000 >> 2];
             end
-            $display("OBS,%s,%0d,%0d,%0d,%0d,%08h,%0d,%0d,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%08h",
+            $display("OBS,%s,%0d,%0d,%0d,%0d,%08h,%0d,%0d,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%0d,%0d",
                      scenario, cycle, reached_e, reached_w, redirected, fault_target,
                      handler_seen, unknown_fetch, first_unknown_pc, report_value,
                      dut.dmem.my_mem[32'h8000 >> 2], dut.dmem.my_mem[32'h8004 >> 2],
                      dut.dmem.my_mem[32'h8008 >> 2], dut.dmem.my_mem[32'h800c >> 2],
-                     dut.regs.r[10], dut.regs.r[11], dut.regs.r[12], dut.dmem.my_mem[32'h801c >> 2]);
+                     dut.regs.r[10], dut.regs.r[11], dut.regs.r[12], dut.dmem.my_mem[32'h801c >> 2],
+                     dut.dmem.my_mem[32'h8020 >> 2], dut.dmem.my_mem[32'h8024 >> 2], traps_e, traps_w);
             @(negedge clk);
         end
         $fclose(trace_file);
@@ -92,7 +111,7 @@ module tb_excepciones;
     end
 
     initial begin
-        #10000;
+        #16000;
         $fatal(1, "Exception audit watchdog");
     end
 endmodule

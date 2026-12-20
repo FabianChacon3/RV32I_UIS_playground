@@ -71,7 +71,7 @@ python tests/pipeline/run.py --negative-checks
 
 Los microbenchmarks de ALU, cargas y saltos también se ejecutan en Ibex de dos y tres etapas con los mismos ELF RV32I. [Comparación con Ibex](tests/pipeline/ibex/README.md)
 
-El diagnóstico de excepciones síncronas contrasta los traps y los efectos sobre registros y RAM con Spike. [Auditoría de excepciones](docs/auditoria/AUDITORIA_EXCEPCIONES.md)
+El pipeline pasa 18 casos de excepciones síncronas, CSR de modo M y retorno del manejador contra Spike. [Corrección y pruebas](tests/pipeline/excepciones/REPORTE.md) · [Auditoría inicial](docs/auditoria/AUDITORIA_EXCEPCIONES.md)
 
 ## Reproducir
 

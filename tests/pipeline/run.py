@@ -45,7 +45,8 @@ def run(args, cwd, log, timeout=180):
     return text
 
 
-def simulate(top, sources, bench, work, memories, *, defines=(), wave_signals="", plusargs=()):
+def simulate(top, sources, bench, work, memories, *, defines=(), wave_signals="",
+             wave_duration="10 us", plusargs=()):
     work.mkdir(parents=True, exist_ok=True)
     tools = {name: shutil.which(name) for name in ("xvlog", "xelab", "xsim")}
     if not all(tools.values()):
@@ -59,7 +60,7 @@ def simulate(top, sources, bench, work, memories, *, defines=(), wave_signals=""
     args = ["-runall"]
     if wave_signals:
         paths = " ".join(f"/{top}/{signal}" for signal in wave_signals.split())
-        (work / "waves.tcl").write_text(f"log_wave {{{paths}}}\nrun 10 us\nquit\n", encoding="ascii")
+        (work / "waves.tcl").write_text(f"log_wave {{{paths}}}\nrun {wave_duration}\nquit\n", encoding="ascii")
         args = ["-tclbatch", "waves.tcl", "-wdb", "ondas.wdb"]
     for value in plusargs:
         args.extend(("-testplusarg", value))

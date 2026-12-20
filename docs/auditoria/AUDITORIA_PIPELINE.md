@@ -91,7 +91,7 @@ El comparador original deriva la comparación signed del signo de A−B y carece
 - **IMEM.** El original usa PC y destino de 10 bits. `ancho_pc` ejecuta `jal x0,+1024` y constata que el destino y Fetch quedan en cero. El vigente conserva `0x400` y ejecuta la instrucción colocada allí.
 - **DMEM.** El original trata los bits bajos de una dirección de byte como un índice de palabras y carece de selección de anchura. La prueba `carga_byte` usa una lectura previa a la misma dirección para separar el problema de signo del problema temporal. LB devuelve `0x55667788` en lugar de `0xffffff88`. SB reemplaza toda la palabra por `0x000000a5` en lugar de dejar `0x556677a5`. [Data_memory.v](../historico/pipeline/Data_memory.v#L3) · [PeriphSystem.v](../historico/pipeline/PeriphSystem.v#L20)
 - **I/O.** El top histórico recorta la dirección a 11 bits y el periférico se elige por el bit 10. `alias_periferico` deja los pines en `0x55` con un store a `0x400`. El store siguiente a `0xc00` cambia los pines a cero en el original. El vigente mantiene los pines y conserva la ventana `0x400..0x7ff`. [Top original](../historico/pipeline/RV32I_Pipe.v#L267) · [Top vigente](../../core/pipeline/RV32I_Pipe.v#L85)
-- **Alcance vigente.** Las memorias son separadas y el pipeline presupone una latencia fija. Quedan fuera las excepciones precisas, los CSRs, las interrupciones, `fence.i`, la memoria con esperas y la validación de síntesis, timing y FPGA. El banco de auditoría usa direcciones válidas y registra los accesos concretos que verifica. Para depurar fallos de excepción o de espera de memoria habrá que definir primero esos contratos.
+- **Alcance de esta auditoría.** Las memorias son separadas y el pipeline presupone una latencia fija. El banco usa direcciones válidas y registra los accesos concretos que verifica. Las excepciones síncronas y los CSR de modo M se cubren en la [campaña de excepciones](../../tests/pipeline/excepciones/REPORTE.md).
 
 ### Bancos y programa
 
@@ -119,7 +119,7 @@ La carpeta `debug/` comprueba una interfaz de depuración accesible con GDB y Op
 
 El [parche de las etapas y la unidad de riesgos](../correcciones/PIPELINE.patch) y el [reporte de corrección](../../tests/pipeline/REPORTE.md) documentan la solución existente. Este pase de auditoría se hizo sobre ambas versiones y no introduce cambios en el RTL.
 
-La [auditoría de excepciones](AUDITORIA_EXCEPCIONES.md) mide el comportamiento del pipeline vigente ante traps síncronos con el entorno de modo M.
+La [auditoría de excepciones](AUDITORIA_EXCEPCIONES.md) registra la línea base anterior al manejo de traps en modo M.
 
 ## Reproducción y evidencias
 
