@@ -6,7 +6,7 @@ Fecha: 10 de diciembre de 2026. Diseño: `docs/historico/monociclo/Modulos`, top
 
 **FAIL funcional. El diseño no satisface el contrato monociclo descrito en su informe.** Compilar y elaborar sin errores no demuestra ejecución correcta. Hay defectos independientes en operandos, cargas y control de flujo; corregir únicamente el RegFile no basta.
 
-El RTL y los tres bancos originales permanecen intactos y coinciden byte por byte con `99_Originales/Entrega_Monociclo.zip`. Se añadieron únicamente archivos de auditoría y documentación.
+El RTL y los tres bancos originales permanecen intactos y coinciden byte por byte con `Entrega_Monociclo.zip`, archivado en `_Local/99_Originales/` en la copia local de `LABS`. Se añadieron únicamente archivos de auditoría y documentación.
 
 ## Método y resultados
 

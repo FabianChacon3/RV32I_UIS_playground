@@ -2,6 +2,8 @@
 
 Proyecto de Arquitectura de Computadores UIS con dos implementaciones RV32I. El repositorio contiene los cores, la documentación de entrega, las auditorías y las pruebas.
 
+En la copia local de `LABS`, `_Local/` reúne los talleres, los archivos de assembly, los ZIP originales y las copias de trabajo. Git excluye esa carpeta desde la raíz.
+
 ```text
 core/
   monociclo/       RTL corregido de RV32I y RV32_loader

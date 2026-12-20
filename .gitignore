@@ -7,6 +7,8 @@
 !/core/
 !/docs/
 !/tests/
+# Talleres, entregas comprimidas y copias de trabajo de la máquina local.
+/_Local/
 # Material ajeno conservado solo en disco.
 /docs/SeismicMigration.pdf
 **/__pycache__/
