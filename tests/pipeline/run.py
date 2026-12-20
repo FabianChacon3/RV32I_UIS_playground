@@ -20,6 +20,10 @@ BUILD = ROOT / "build"
 RESULTS = ROOT / "Resultados"
 MONO = ROOT.parent / "riscv"
 SPIKE = ROOT.parent / "spike"
+HISTORICAL = REPO / "docs/historico/pipeline"
+COMMON = ["Instruction_memory", "My_memory", "Data_memory", "regfile", "ImmExt",
+          "Main_decoder", "ALU_decoder", "alu_top", "zero_extend_comp", "shifter_top",
+          "mux2_1", "mux8_1_32", "and32", "or32", "xor32"]
 sys.path.insert(0, str(SPIKE))
 from compare import compare, rtl_trace, spike_trace
 from run import IMAGE, PIN
@@ -34,12 +38,12 @@ def run(args, cwd, log, timeout=180):
         result = subprocess.run([str(arg) for arg in args], cwd=cwd, stdout=output,
                                 stderr=subprocess.STDOUT, timeout=timeout)
     text = log.read_text(encoding="utf-8", errors="replace")
-    if result.returncode or re.search(r"^\s*(?:ERROR:|Fatal:)", text, re.M):
+    if result.returncode or re.search(r"^\s*(?:ERROR:|Fatal:|FATAL_ERROR:)", text, re.M):
         raise RuntimeError(f"{log}\n{text[-4000:]}")
     return text
 
 
-def simulate(top, sources, bench, work, memories):
+def simulate(top, sources, bench, work, memories, *, defines=(), waves=False):
     work.mkdir(parents=True, exist_ok=True)
     tools = {name: shutil.which(name) for name in ("xvlog", "xelab", "xsim")}
     if not all(tools.values()):
@@ -47,9 +51,64 @@ def simulate(top, sources, bench, work, memories):
     for path in memories:
         shutil.copyfile(path, work / path.name)
     run([tools["xvlog"], *sources], work, work / "compile.txt")
-    run([tools["xvlog"], "-sv", bench], work, work / "compile_bench.txt")
+    flags = [flag for define in defines for flag in ("-d", define)]
+    run([tools["xvlog"], "-sv", *flags, bench], work, work / "compile_bench.txt")
     run([tools["xelab"], top, "-s", top, "-debug", "typical"], work, work / "elaborate.txt")
-    return run([tools["xsim"], top, "-runall"], work, work / "simulate.txt")
+    args = ["-runall"]
+    if waves:
+        signals = "clk reset loading pcF instructionD operandD baseE stall redirect targetE zeroE " \
+                  "sourceE aluE forwardM storeE addressM readM storeM writeW rdW resultW pins"
+        paths = " ".join(f"/{top}/{signal}" for signal in signals.split())
+        (work / "waves.tcl").write_text(f"log_wave {{{paths}}}\nrun 10 us\nquit\n", encoding="ascii")
+        args = ["-tclbatch", "waves.tcl", "-wdb", "ondas.wdb"]
+    return run([tools["xsim"], top, *args], work, work / "simulate.txt")
+
+
+def active_sources():
+    return ([REPO / f"core/monociclo/{name}.v" for name in COMMON]
+            + sorted((REPO / "core/pipeline").glob("*.v")))
+
+
+def audit(build):
+    bench = REPO / "docs/auditoria/pipeline/tb_auditoria.sv"
+    memories = sorted((ROOT / "memoria").glob("*.mem"))
+    configurations = [("original", sorted(HISTORICAL.glob("*.v")), ("AUDIT_HISTORICO",)),
+                      ("actual", active_sources(), ())]
+    checks = {}
+    for name, sources, defines in configurations:
+        work = build / name
+        transcript = simulate("tb_auditoria_pipeline", sources, bench, work, memories,
+                              defines=defines, waves=True)
+        summary = re.search(r"^AUDIT_COMPLETE cases=(\d+) failed_cases=(\d+) checks=(\d+) failed=(\d+)$",
+                            transcript, re.M)
+        rows = [line.split(",")[1:] for line in transcript.splitlines() if line.startswith("CHECK,")]
+        steps = [line.split(",")[1:] for line in transcript.splitlines() if line.startswith("STEP,")]
+        if not summary or not (work / "ondas.wdb").stat().st_size:
+            raise RuntimeError(f"Incomplete audit or missing waves: {work}")
+        cases, failed_cases, total, failed = map(int, summary.groups())
+        if (len(rows) != total or len({row[0] for row in rows}) != cases or not steps
+                or sum(row[-1] == "FAIL" for row in rows) != failed
+                or len({row[0] for row in rows if row[-1] == "FAIL"}) != failed_cases):
+            raise RuntimeError(f"Inconsistent audit totals: {work}")
+        for filename, columns, data in (
+            ("comprobaciones.csv", "escenario control ciclo ns esperado obtenido veredicto", rows),
+            ("ciclos.csv", "escenario ciclo ns reset carga pcF instrD operandoD baseE stall redirect "
+             "destinoE zeroE fuenteE aluE forwardM storeE direccionM lecturaM storeM writeW rdW valorW", steps),
+        ):
+            with (work / filename).open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(columns.split())
+                writer.writerows(data)
+        checks[name] = rows
+        print(f"{name}: {summary.group(0)}", flush=True)
+
+    if ([row[:3] + [row[4]] for row in checks["original"]]
+            != [row[:3] + [row[4]] for row in checks["actual"]]):
+        raise RuntimeError("Audit configurations ran different checks")
+    if not any(row[-1] == "FAIL" for row in checks["original"]):
+        raise RuntimeError("Historical defects were not reproduced")
+    if any(row[-1] == "FAIL" for row in checks["actual"]):
+        raise RuntimeError(f"The active RTL failed the audit: {build / 'actual/comprobaciones.csv'}")
 
 
 def negative_checks(sources, build, memories):
@@ -92,8 +151,10 @@ def negative_checks(sources, build, memories):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--baseline", action="store_true", help="Reproduce the original pipeline failure")
-    parser.add_argument("--seed", type=int, help="Replay one stress seed in an isolated output directory")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--baseline", action="store_true", help="Reproduce the initial two-symptom test")
+    mode.add_argument("--audit", action="store_true", help="Run the same diagnostic on archived and active RTL")
+    mode.add_argument("--seed", type=int, help="Replay one stress seed in an isolated output directory")
     parser.add_argument("--negative-checks", action="store_true",
                         help="Confirm that three isolated RTL mutations trigger the expected checks")
     parser.add_argument("--toolchain", type=Path,
@@ -102,9 +163,12 @@ def main():
     BUILD.mkdir(exist_ok=True)
     build = BUILD / f"pipeline_{uuid4().hex[:12]}"
     build.mkdir()
+    if args.audit:
+        print(f"Run directory: {build}", flush=True)
+        audit(build)
+        return
     if args.baseline:
-        legacy = REPO / "docs/historico/pipeline"
-        text = simulate("tb_baseline", sorted(legacy.glob("*.v")), ROOT / "tb_baseline.v",
+        text = simulate("tb_baseline", sorted(HISTORICAL.glob("*.v")), ROOT / "tb_baseline.v",
                         build / "baseline", sorted((ROOT / "memoria").glob("*.mem")))
         if "BASELINE_FAILURE_REPRODUCED" not in text:
             raise RuntimeError("The baseline bench did not reproduce the failure")
@@ -147,11 +211,7 @@ def main():
         words = struct.unpack("<16384I", image.ljust(65536, b"\0"))
         (build / f"{name}.mem").write_text("".join(f"{word:08x}\n" for word in words), encoding="ascii")
 
-    common = ["Instruction_memory", "My_memory", "Data_memory", "regfile", "ImmExt",
-              "Main_decoder", "ALU_decoder", "alu_top", "zero_extend_comp", "shifter_top",
-              "mux2_1", "mux8_1_32", "and32", "or32", "xor32"]
-    sources = [REPO / f"core/monociclo/{name}.v" for name in common]
-    sources += sorted((REPO / "core/pipeline").glob("*.v"))
+    sources = active_sources()
     memories = sorted((REPO / "docs/historico/monociclo/Simu").glob("*.mem"))
     print("XSim: ISA programs, directed hazards and seeded stress", flush=True)
     text = simulate("tb_pipeline", sources, ROOT / "tb_pipeline.sv", work, memories)

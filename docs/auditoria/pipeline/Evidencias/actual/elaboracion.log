@@ -1,0 +1,33 @@
+Vivado Simulator v2024.2.0
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: C:/Xilinx/Vivado/2024.2/bin/unwrapped/win64.o/xelab.exe tb_auditoria_pipeline -s tb_auditoria_pipeline -debug typical
+Multi-threading is on. Using 14 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.My_memory(N=14,FILENAME="program...
+Compiling module work.My_memory(N=14,FILENAME="program...
+Compiling module work.My_memory(N=14,FILENAME="program...
+Compiling module work.My_memory(N=14,FILENAME="program...
+Compiling module work.Instruction_memory
+Compiling module work.Main_decoder
+Compiling module work.ALU_decoder
+Compiling module work.ImmExt
+Compiling module work.regfile
+Compiling module work.Hazard_Unit
+Compiling module work.mux2_1
+Compiling module work.shifter_top
+Compiling module work.or32
+Compiling module work.xor32
+Compiling module work.and32
+Compiling module work.zero_extend_comp
+Compiling module work.mux8_1_32
+Compiling module work.alu_top
+Compiling module work.Data_memory
+Compiling module work.RV32I_Pipe
+Compiling module work.tb_auditoria_pipeline
+Built simulation snapshot tb_auditoria_pipeline

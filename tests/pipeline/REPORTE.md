@@ -1,49 +1,61 @@
-# Verificación del pipeline RV32I
+# Corrección del pipeline y pruebas de riscv-tests
 
-XSim 2024.2 y Spike coincidieron en las **12.282 instrucciones retiradas** por el pipeline en **43 programas**. La carga por puertos y la lectura y escritura del periférico también pasaron en XSim.
+## Resultado
 
-## Diagnóstico y correcciones
+La versión corregida está en [core/pipeline](../../core/pipeline). El diagnóstico de la entrega, con el detalle por etapa y el resultado esperado frente al medido, está en la [auditoría del pipeline](../../docs/auditoria/AUDITORIA_PIPELINE.md).
 
-El [banco original de diagnóstico](tb_baseline.v) reprodujo dos fallos a 240 ns. El resultado está en [baseline.log](Resultados/baseline.log).
-
-| Caso | Resultado original | Causa y corrección |
-| --- | --- | --- |
-| `LUI x1,1` seguido de `ADDI x2,x1,1` | `x2=1`, esperado `0x1001` | El bypass de M siempre elegía la salida de la ALU. Ahora reenvía el resultado seleccionado y da prioridad a M sobre W. |
-| `BEQ x0,x0,+8` sobre una escritura a `x3` | `x3=9`, esperado `0` | El control invertía el predicado y la ruta de salto usaba una base incorrecta para B. El salto se resuelve en E con PC más inmediato e invalida las instrucciones más jóvenes. |
-| `JALR` con fuente recién producida | Riesgo detectado al revisar el RTL | Se usa el operando reenviado en E y se limpia el bit 0. |
-| `LW` seguido de un consumidor | Riesgo detectado al revisar el RTL | El stall consulta los operandos que la instrucción realmente usa. La carga avanza a W y su consumidor recibe el dato por bypass. |
-
-El control nuevo mantiene validez por etapa y usa primitivas compartidas con el monociclo. La memoria conserva direccionamiento por bytes, extensión de cargas y accesos desalineados. El banco observa el valor almacenado en el registro tras W y los bytes de un almacén tras M. La traza se emite en orden de retiro, una fila por instrucción válida.
-
-La prueba [hazards.S](hazards.S) comprueba forwarding consecutivo, dos dependencias inmediatas tras LW, ausencia de un stall por coincidencia con bits de un inmediato, protección de x0, vaciado de un store y un ADDI, y JAL y JALR. Su corrida retiró 48 instrucciones en 60 ciclos, con dos stalls y tres redirecciones.
-
-## Fuente upstream y compilaci?n
-
-Se reutilizan los 42 ELF de la [suite del monociclo](../riscv/REPORTE.md), construidos desde el commit `61d7d4863db26c864aeeb84c8381b614b762085e` de riscv-tests. El ejecutor verifica sus SHA-256 antes de convertirlos en im?genes IMEM/DMEM. Los casos propios se compilan con el GCC RISC-V de Vitis 2024.2 y `-march=rv32i -mabi=ilp32`. Spike est? fijado al commit `0d00c02cba00e9cf021ee91ae4d47179021b856c`.
-
-## Adaptaci?n del entorno de pruebas
-
-Ambos modelos ejecutan el mismo ELF en un entorno bare-metal con entrada en cero y se?al PASS mediante un store a `0xf000`. Spike usa `RV32I_zicclsm` para permitir accesos desalineados en este mapa. El banco cuenta el retiro en W, toma el registro despu?s de escribirlo y captura los bytes escritos en M. Compara PC, instrucci?n, siguiente PC, registro y operaci?n de memoria en orden. El perif?rico se verifica por los puertos del RTL en un caso separado.
-
-## Selecci?n, cobertura y exclusiones
-
-El generador [stress.py](stress.py) mezcla aritm?tica, cargas, almacenes y branches con 80 bloques por semilla. Var?a registros, valores, offsets y secuencias. Cada programa incluye accesos alineados y desalineados, saltos hacia atr?s, un acceso en el extremo superior v?lido de DMEM y un barrido final de la zona de datos para observar efectos colaterales. Los fuentes y ELF generados quedan en el ZIP de evidencias.
-
-| Grupo observado en el banco | Categor?as y eventos |
+| Verificación | Resultado |
 | --- | --- |
-| Load-use | ALU 304, direcci?n de store 64, dato de store 313, branch 123 y JALR 16 |
-| Forwarding | M?rs1 4.895, M?rs2 2.931, W?rs1 2.304, W?rs2 658 y prioridad de M 1.168 |
-| Control y cancelaci?n | Branch no tomado 1.717, tomado 1.681, salto hacia atr?s 1.410, descarte de store 157, descarte de instrucci?n con escritura 1.371 y cancelaci?n con M/W ocupados 2 |
+| Repetición de la auditoría dirigida | 68 de 68 comprobaciones sobre el RTL corregido. En la entrega fallaron 33. |
+| Programas RV32I de riscv-tests | 42 de 42 PASS. |
+| Programa dirigido de riesgos | 1 de 1 PASS. |
+| Programas generados por semilla | 16 de 16 PASS. |
+| Comparación con Spike | 59 programas y 21.254 instrucciones retiradas. Coincidencia en los campos comparados. |
+| Controles negativos | 3 fallos inyectados detectados por sus comprobaciones. |
 
-Las comprobaciones inmediatas se evaluaron a lo largo de 25.952 ciclos observados. Incluyeron 820 pausas comprobadas y 1.798 vaciados comprobados. El banco verifica que la pausa mantiene PC e instrucci?n en F/D e inserta una burbuja, que el redirect invalida las entradas j?venes, que las instrucciones viejas avanzan y que Reset y carga bloquean los efectos pendientes. Los dos escenarios de cancelaci?n comprueban tambi?n el valor final del registro y de la palabra de RAM.
+La auditoría retrospectiva se ejecutó con el mismo banco sobre los dos RTL. La campaña con Spike se hizo sobre el diseño corregido. Ambas son simulaciones de comportamiento en XSim 2024.2 mediante bancos autocorrectivos, sin UVM.
 
-| Defecto introducido en una copia temporal | Comprobaci?n que fall? |
+## Qué se corrigió
+
+| Ruta o módulo | Cambio |
 | --- | --- |
-| Conservar D tras una redirecci?n | Vaciado tras resolver el salto |
-| Anular el stall de carga | Detecci?n de load-use |
-| Dar prioridad al dato m?s viejo en rs1 | Selecci?n de forwarding |
+| D y RegFile | Lecturas combinacionales y bypass W→D para escrituras coincidentes con la captura en E. |
+| M/W→E | Selección del dato disponible para escribir. M gana si ambos productores coinciden. Los datos de una carga se reenvían desde W. |
+| `Hazard_Unit.v` | Detección de load-use según opcode y fuentes usadas. Retiene F/D un ciclo e inserta una burbuja en E. |
+| E y control de flujo | Predicado explícito para el branch, destino relativo al PC en B/JAL y suma con el rs1 reenviado en JALR con el bit 0 limpio. |
+| Validez, Reset y carga | La redirección invalida las dos instrucciones jóvenes. Reset y carga vacían las etapas y bloquean GPR, DMEM y periférico. |
+| PC y memoria | Direcciones completas, extensión por tipo de carga, escritura por bytes y decodificación de la ventana I/O sin reflejar direcciones altas. |
+| Operaciones de comparación | Se usa la decodificación compartida con el monociclo, con AUIPC y comparaciones signed/unsigned. |
 
-La campa?a mide categor?as funcionales definidas para este dise?o. Quedan fuera UVM, cobertura estructural y formal, `fence_i`, traps, CSRs y tiempos f?sicos de memoria. Se prueban las secuencias, registros, direcciones v?lidas y semillas seleccionados.
+El [parche](../../docs/correcciones/PIPELINE.patch) muestra los cambios de `RV32I_Pipe.v` y `Hazard_Unit.v`. Las primitivas compartidas proceden del [monociclo corregido](../../core/monociclo/README.md).
+
+## Fuente upstream y compilación
+
+Se ejecutaron los 42 ELF RV32I archivados en la [campaña del monociclo](../riscv/REPORTE.md), provenientes de `riscv-tests/isa/rv32ui`. El ejecutor comprueba los SHA-256 de esos ELF antes de generar imágenes de memoria. Los casos propios se compilan con GCC RISC-V de Vitis 2024.2 y `-march=rv32i -mabi=ilp32`. La versión de Spike se comprueba al iniciar la comparación. [riscv-tests](https://github.com/riscv-software-src/riscv-tests) · [Flujo con Spike](../spike/README.md)
+
+## Adaptación del entorno de pruebas
+
+XSim y Spike ejecutan el mismo ELF desde PC cero. Una escritura a `0xf000` comunica el veredicto. Spike usa `RV32I_zicclsm` para modelar los accesos desalineados de este entorno. El banco de XSim toma el dato realmente escrito en RegFile y los bytes escritos por un store en M. La comparación por retiro cubre PC, instrucción, siguiente PC, escritura en GPR y acceso a memoria. El periférico se comprueba mediante los puertos del RTL. Los fallos de aserción o una salida FAIL a `tohost` interrumpen el ejecutor antes de la comparación con Spike. En ese caso se conserva la transcripción y la traza parcial en el directorio de ejecución.
+
+## Selección, cobertura y exclusiones
+
+[hazards.S](hazards.S) retira 48 instrucciones en 60 ciclos. Comprueba reenvío consecutivo, dependencias tras LW, pausas falsas, protección de x0, vaciado de un store y un ADDI, JAL y JALR. [stress.py](stress.py) genera 80 bloques por semilla, alternando aritmética, memoria y control de flujo. También prueba accesos desalineados, saltos hacia atrás, accesos al extremo superior de DMEM y un barrido final de datos.
+
+| Grupo observado | Eventos |
+| --- | --- |
+| Load-use | ALU 304, dirección de store 64, dato de store 313, branch 123 y JALR 16. |
+| Forwarding | M→rs1 4.895, M→rs2 2.931, W→rs1 2.304, W→rs2 658 y prioridad de M 1.168. |
+| Control y cancelación | Branch no tomado 1.717, tomado 1.681, salto hacia atrás 1.410, descarte de store 157, descarte de instrucción con escritura 1.371 y cancelación con M/W ocupados 2. |
+
+Las comprobaciones inmediatas observaron 25.952 ciclos, incluidas 820 pausas y 1.798 redirecciones. El monitor comprueba la retención de F/D y la burbuja en E, el vaciado ante una redirección, el avance de las instrucciones anteriores y el bloqueo de efectos pendientes. Los casos de Reset y carga con M/W ocupados comprueban además el contenido final del registro y la RAM.
+
+| Defecto introducido en una copia de prueba | Comprobación que falló |
+| --- | --- |
+| Conservar D tras una redirección | Vaciado tras resolver el salto. |
+| Anular la pausa por load-use | Detección de load-use. |
+| Dar prioridad a W cuando M contiene un dato más reciente para rs1 | Selección de forwarding. |
+
+Las 16 categorías corresponden a eventos definidos para este banco. Quedan fuera cobertura estructural, verificación formal, `fence.i`, excepciones, CSRs y temporización física. La comparación con Spike verifica efectos arquitectónicos y las comprobaciones SystemVerilog localizan transiciones de etapa.
 
 ## Ciclos e instrucciones
 
@@ -52,19 +64,19 @@ La campa?a mide categor?as funcionales definidas para este dise?o. Quedan fuera 
 | Monociclo | 12.234 | 12.234 | 1,000 |
 | Pipeline | 12.234 | 13.664 | 1,117 |
 
-Los 1.430 ciclos adicionales se descomponen en 168 de llenado, 208 de `load-use` y 1.054 por 527 saltos tomados a dos ciclos cada uno. Cada programa inicia con el pipeline vacío y termina cuando se retira la escritura PASS a `tohost`. El banco comprueba la identidad `ciclos = retiros + 4 + stalls + 2 × redirecciones` por programa. Las cifras corresponden a ciclos de simulación. El tiempo de ejecución físico depende de la frecuencia alcanzable por cada diseño.
+Los 1.430 ciclos adicionales corresponden a 168 de llenado, 208 pausas load-use y 1.054 ciclos por 527 saltos tomados. El banco verifica `ciclos = retiros + 4 + stalls + 2 × redirecciones` para cada programa. Son ciclos de simulación. Para comparar tiempo de ejecución físico hace falta medir la frecuencia alcanzable de ambos diseños bajo restricciones equivalentes.
 
 ## Repetir las pruebas
 
-El flujo usa Python, Vivado/XSim, binutils y GCC de Vitis, y la [imagen local de Spike](../spike/README.md). Si la imagen aún no existe, créala con `docker build -t rv32i-spike:0d00c02 tests/spike`. La suite reutiliza los 42 ELF archivados de la corrida del monociclo y comprueba sus hashes antes de convertirlos en imágenes de memoria. El caso dirigido se compila por separado.
+La auditoría requiere Python y XSim en `PATH`. La regresión también usa el GCC y binutils de Vitis y Docker con la imagen local de Spike. Si aún no existe, se construye con `docker build -t rv32i-spike:0d00c02 tests/spike`. Usa `--toolchain` para indicar la carpeta con los ejecutables GCC y objcopy.
 
 ```powershell
-python tests/pipeline/run.py --baseline
+python tests/pipeline/run.py --audit
 python tests/pipeline/run.py --negative-checks
-python tests/pipeline/run.py --seed 1
+python tests/pipeline/run.py --seed 16
 ```
 
-El modo `--seed` ejecuta esa semilla y el caso dirigido en un directorio propio bajo `build/`. Al repetir la semilla 16 coincidieron el fuente, los segmentos cargados del ELF y las dos trazas completas. El hash del ELF recompilado varió en la tabla de cadenas, fuera de los segmentos cargados. Usa `--toolchain` para indicar otra carpeta con los ejecutables GCC y objcopy de RISC-V. El script compara PC, instrucción, destino de control, escrituras de registros y accesos de memoria con los commits de Spike. Incluye `ma_data` con Spike configurado para accesos desalineados. La cobertura corresponde a los programas probados y excluye `fence_i`, traps y CSRs. Quedan pendientes síntesis, timing y prueba en FPGA.
+`--audit` repite los 24 escenarios en XSim y guarda comprobaciones, trazas por ciclo y ondas. `--negative-checks` ejecuta la campaña de 59 ELF y los tres controles negativos y actualiza `tests/pipeline/Resultados`. La repetición durante la auditoría se hizo en una copia de los archivos versionados para preservar esa evidencia. `--seed` ejecuta la semilla elegida y el caso dirigido en un directorio propio. Al repetir la semilla 16 coincidieron el ensamblador generado, los segmentos cargables del ELF y las dos trazas completas. El ELF recompilado varió en la tabla de cadenas, fuera de los segmentos ejecutados.
 
 ## Evidencias
 
@@ -74,6 +86,6 @@ El modo `--seed` ejecuta esa semilla y el caso dirigido en un directorio propio 
 | --- | --- |
 | [resultados.csv](Resultados/resultados.csv) | Ciclos, CPI, retiros, stalls y redirecciones por programa. |
 | [resumen.json](Resultados/resumen.json) | Veredicto, versión de Spike y hashes de RTL y ELF. |
-| [xsim.log](Resultados/xsim.log) | Transcripción con los resultados del periférico y de cada programa. |
+| [xsim.log](Resultados/xsim.log) | Transcripción de la campaña, incluido el periférico. |
 | [trazas.zip](Resultados/trazas.zip) | Trazas de los 59 programas, fuentes y ELF propios, y logs de los tres controles negativos. |
-| [Informe original](../../docs/entregas/pipeline/Pipeline.pdf) | Documentación de la entrega previa. |
+| [Auditoría del pipeline](../../docs/auditoria/AUDITORIA_PIPELINE.md) | Diagnóstico, transcripciones, comprobaciones, trazas por ciclo y WDB de ambas versiones. |

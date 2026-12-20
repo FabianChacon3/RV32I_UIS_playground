@@ -1,6 +1,6 @@
 # Comparacion diferencial con Spike
 
-Este flujo ejecuta los mismos ELF RV32I en el monociclo y en el modelo ISA oficial [Spike](https://github.com/riscv-software-src/riscv-isa-sim), fijado al commit `0d00c02cba00e9cf021ee91ae4d47179021b856c`.
+Este flujo ejecuta los mismos ELF RV32I en el monociclo y en Spike, el modelo ISA de RISC-V. La versión exacta se fija al construir el simulador. [Spike](https://github.com/riscv-software-src/riscv-isa-sim) · [Dockerfile](Dockerfile)
 
 La comparacion es por instrucciones terminadas y se realiza despues de las ejecuciones, a partir de sus trazas. No es una cosimulacion DPI ni compara ciclos entre implementaciones.
 

@@ -1,5 +1,6 @@
-# Monociclo original
+# Entregas originales
 
-`monociclo/Modulos` y `monociclo/Simu` conservan las fuentes de la entrega auditada inicialmente, que presenta fallos funcionales. Se mantienen como evidencia y no deben mezclarse con `core/monociclo`.
+- **Monociclo.** `monociclo/Modulos` y `monociclo/Simu` conservan el RTL, los bancos y las imágenes originales. [Auditoría](../auditoria/AUDITORIA_MONOCICLO.md) · [Entrega](../entregas/monociclo)
+- **Pipeline.** `pipeline/` conserva los módulos y `programa.hex`. Las cuatro imágenes que carga IMEM están en `tests/pipeline/memoria`. [Auditoría](../auditoria/AUDITORIA_PIPELINE.md) · [Entrega](../entregas/pipeline)
 
-El informe entregado esta en [entregas/monociclo](../entregas/monociclo). La auditoria y el script que reproduce los fallos estan en [auditoria](../auditoria/AUDITORIA_MONOCICLO.md).
+Los ejecutores eligen fuentes históricas o vigentes según el modo de prueba, con una elaboración independiente para cada diseño.

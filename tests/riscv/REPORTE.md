@@ -36,7 +36,7 @@ La capacidad predeterminada es 64 KiB para IMEM y 64 KiB para DMEM, separadas. L
 
 Repositorio: [riscv-software-src/riscv-tests](https://github.com/riscv-software-src/riscv-tests).
 
-Commit fijado: `61d7d4863db26c864aeeb84c8381b614b762085e`. La copia está en `vendor/riscv-tests`. Se usan las fuentes `isa/rv32ui/*.S`, sus inclusiones de `isa/rv64ui`, y `isa/macros/scalar/test_macros.h` sin modificar. El ejecutor comprueba el commit y rechaza cambios locales en `isa`.
+La versión usada queda fijada por el submódulo `vendor/riscv-tests`. Se usan las fuentes `isa/rv32ui/*.S`, sus inclusiones de `isa/rv64ui` y `isa/macros/scalar/test_macros.h` sin modificar. El ejecutor comprueba la versión exacta y rechaza cambios locales en `isa`.
 
 Compilador utilizado: `riscv32-xilinx-elf-gcc.exe (GCC) 13.3.0`, distribuido con Vitis 2024.2. Su ejecutable de entrada en esta instalación se llama `riscv64-unknown-elf-gcc.exe`; las opciones seleccionan código RV32I e ILP32 y cada ELF se comprueba como ELF32 little-endian RISC-V con entrada cero.
 

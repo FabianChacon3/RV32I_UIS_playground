@@ -1,8 +1,8 @@
 # Pruebas del pipeline RV32I
 
-El [reporte de corrección y pruebas](REPORTE.md) reúne los resultados contra Spike, el CPI, la cobertura de riesgos y los comandos de reproducción.
+La [auditoría del pipeline](../../docs/auditoria/AUDITORIA_PIPELINE.md) explica cómo se reproducen y localizan los defectos del diseño entregado. El [reporte de corrección y pruebas](REPORTE.md) documenta los cambios y la campaña posterior contra Spike.
 
-- [Auditoría inicial](../../docs/auditoria/AUDITORIA_PIPELINE.md)
-- [Core y funcionamiento](../../core/pipeline/README.md)
-- [Resultados por programa](Resultados/resultados.csv)
-- [Trazas y programas de prueba](Resultados/trazas.zip)
+```powershell
+python tests/pipeline/run.py --audit
+python tests/pipeline/run.py --negative-checks
+```
