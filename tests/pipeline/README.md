@@ -8,6 +8,8 @@ La [auditoría de excepciones](../../docs/auditoria/AUDITORIA_EXCEPCIONES.md) co
 
 La [campaña de memoria e interrupciones](memoria_irq/REPORTE.md) comprueba los límites del mapa, la ausencia de efectos parciales, el arbitraje por orden de ejecución y las IRQ de modo M. Incluye la síntesis comparativa de la lógica de traps.
 
+El [plan de verificación formal](../../docs/PLAN_VERIFICACION_FORMAL.md) define las propiedades por etapa, el monitor RVFI, los supuestos de memoria y los criterios de cierre.
+
 ```powershell
 python tests/pipeline/run.py --audit
 python tests/pipeline/run.py --negative-checks

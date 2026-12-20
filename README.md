@@ -75,6 +75,8 @@ El pipeline pasa 18 casos de excepciones síncronas, CSR de modo M y retorno del
 
 La campaña de memoria e interrupciones verifica 12 escenarios de acceso y arbitraje y 9 de IRQ de modo M. Incluye fallos precisos, escrituras en los bordes de RAM y MMIO, prioridad entre fuentes, máscaras y reentrada después de `MRET`. [Diagnóstico](docs/auditoria/AUDITORIA_MEMORIA_INTERRUPCIONES.md) · [Corrección, síntesis y evidencias](tests/pipeline/memoria_irq/REPORTE.md)
 
+El [plan de verificación formal](docs/PLAN_VERIFICACION_FORMAL.md) propone comprobar el retiro preciso, los riesgos del pipeline y la respuesta a interrupciones con propiedades y contraejemplos reproducibles.
+
 ## Reproducir
 
 La regresión del monociclo usa Python 3, Git, GCC/binutils RISC-V y Vivado/XSim en `PATH`. La ubicación del compilador puede configurarse con `--toolchain`.
