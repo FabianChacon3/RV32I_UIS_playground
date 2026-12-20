@@ -67,6 +67,8 @@ En la regresión del core corregido coincidieron **59 programas y 21.254 instruc
 python tests/pipeline/run.py --negative-checks
 ```
 
+Los microbenchmarks de ALU, cargas y saltos también se ejecutan en Ibex de dos y tres etapas con los mismos ELF RV32I. [Comparación con Ibex](tests/pipeline/ibex/README.md)
+
 ## Reproducir
 
 La regresión del monociclo usa Python 3, Git, GCC/binutils RISC-V y Vivado/XSim en `PATH`. La ubicación del compilador puede configurarse con `--toolchain`.

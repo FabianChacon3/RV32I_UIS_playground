@@ -12,6 +12,7 @@ import sys
 from uuid import uuid4
 import zipfile
 
+from ibex import campaign as ibex_campaign
 from stress import BLOCKS, SEEDS, program
 
 ROOT = Path(__file__).resolve().parent
@@ -43,7 +44,7 @@ def run(args, cwd, log, timeout=180):
     return text
 
 
-def simulate(top, sources, bench, work, memories, *, defines=(), waves=False):
+def simulate(top, sources, bench, work, memories, *, defines=(), waves=False, plusargs=()):
     work.mkdir(parents=True, exist_ok=True)
     tools = {name: shutil.which(name) for name in ("xvlog", "xelab", "xsim")}
     if not all(tools.values()):
@@ -61,6 +62,8 @@ def simulate(top, sources, bench, work, memories, *, defines=(), waves=False):
         paths = " ".join(f"/{top}/{signal}" for signal in signals.split())
         (work / "waves.tcl").write_text(f"log_wave {{{paths}}}\nrun 10 us\nquit\n", encoding="ascii")
         args = ["-tclbatch", "waves.tcl", "-wdb", "ondas.wdb"]
+    for value in plusargs:
+        args.extend(("-testplusarg", value))
     return run([tools["xsim"], top, *args], work, work / "simulate.txt")
 
 
@@ -155,6 +158,11 @@ def main():
     mode.add_argument("--baseline", action="store_true", help="Reproduce the initial two-symptom test")
     mode.add_argument("--audit", action="store_true", help="Run the same diagnostic on archived and active RTL")
     mode.add_argument("--seed", type=int, help="Replay one stress seed in an isolated output directory")
+    mode.add_argument("--ibex", action="store_true", help="Compare architectural traces and isolated benchmarks with Ibex")
+    mode.add_argument("--ibex-setup", action="store_true", help="Fetch the pinned reference code and Verilator container")
+    parser.add_argument("--ibex-source", type=Path, default=BUILD / "ibex-ref/src",
+                        help="Path to an unmodified Ibex v2.1.0 checkout")
+    parser.add_argument("--ibex-image", default=ibex_campaign.IMAGE, help="Container for the Ibex Verilator run")
     parser.add_argument("--negative-checks", action="store_true",
                         help="Confirm that three isolated RTL mutations trigger the expected checks")
     parser.add_argument("--toolchain", type=Path,
@@ -167,6 +175,10 @@ def main():
         print(f"Run directory: {build}", flush=True)
         audit(build)
         return
+    if args.ibex_setup:
+        ibex_campaign.setup(BUILD / "ibex-ref", args.ibex_image, build, run)
+        print(f"Ibex reference ready in {BUILD / 'ibex-ref'}")
+        return
     if args.baseline:
         text = simulate("tb_baseline", sorted(HISTORICAL.glob("*.v")), ROOT / "tb_baseline.v",
                         build / "baseline", sorted((ROOT / "memoria").glob("*.mem")))
@@ -175,7 +187,7 @@ def main():
         print(next(line for line in text.splitlines() if line.startswith("BASELINE x2=")))
         return
 
-    results = RESULTS if args.seed is None else build
+    results = RESULTS if args.seed is None and not args.ibex else build
     results.mkdir(exist_ok=True)
     print(f"Run directory: {build}", flush=True)
     work = build / "xsim"
@@ -184,7 +196,8 @@ def main():
     seeds = SEEDS if args.seed is None else (args.seed,)
     upstream = manifest["tests"] if args.seed is None else []
     generated = {f"stress_{seed & 0xffffffff:08x}": seed for seed in seeds}
-    names = ["hazards", *upstream, *generated]
+    benchmarks = ibex_campaign.BENCHMARKS if args.ibex else {}
+    names = ["hazards", *upstream, *generated, *benchmarks]
     (work / "tests.txt").write_text(f"{len(names)}\n" + "\n".join(names) + "\n", encoding="ascii")
     gcc = args.toolchain / "riscv64-unknown-elf-gcc.exe"
     objcopy = args.toolchain / "riscv64-unknown-elf-objcopy.exe"
@@ -198,10 +211,11 @@ def main():
     for name, seed in generated.items():
         assembly[name] = build / f"{name}.S"
         assembly[name].write_text(program(seed), encoding="ascii")
-    for name, source in assembly.items():
+    for name, source in (assembly | dict.fromkeys(benchmarks, ibex_campaign.ROOT / "benchmark.S")).items():
+        defines = [f"-DBENCH_ID={benchmarks[name]}"] if name in benchmarks else []
         run([gcc, "-march=rv32i", "-mabi=ilp32", "-mno-relax", "-nostdlib", "-static",
              "-I", MONO / "env", "-T", MONO / "env/link.ld", "-Wl,--no-relax,--build-id=none",
-             source, "-o", build / f"{name}.elf"], build, build / f"{name}_compile.txt")
+             *defines, source, "-o", build / f"{name}.elf"], build, build / f"{name}_compile.txt")
     for name in names:
         binary = build / f"{name}.bin"
         run([objcopy, "-O", "binary", build / f"{name}.elf", binary], build, build / "objcopy.txt")
@@ -214,7 +228,8 @@ def main():
     sources = active_sources()
     memories = sorted((REPO / "docs/historico/monociclo/Simu").glob("*.mem"))
     print("XSim: ISA programs, directed hazards and seeded stress", flush=True)
-    text = simulate("tb_pipeline", sources, ROOT / "tb_pipeline.sv", work, memories)
+    text = simulate("tb_pipeline", sources, ROOT / "tb_pipeline.sv", work, memories,
+                    plusargs=("retire_cycles",) if args.ibex else ())
     if (f"PIPE_SUITE_PASS programs={len(names)}" not in text or "PIPE_IO_PASS" not in text
             or not all(f"PIPE_CANCEL_PASS reset={value}" in text for value in (0, 1))):
         raise RuntimeError("Pipeline simulation did not report all terminal markers")
@@ -235,6 +250,11 @@ def main():
     if set(metrics) != set(names):
         raise RuntimeError("Missing pipeline measurements")
 
+    if args.ibex:
+        print("Verilator: Ibex with and without the writeback stage", flush=True)
+        ibex_campaign.simulate_ibex(build, args.ibex_source.resolve(), BUILD / "ibex-ref",
+                                    args.ibex_image, names, run)
+
     docker = ["docker", "run", "--rm", "--network=none"]
     revision = subprocess.check_output([*docker, "--entrypoint", "git", IMAGE,
                                         "-C", "/src", "rev-parse", "HEAD"], text=True, timeout=60).strip()
@@ -244,6 +264,7 @@ def main():
                    check=True, timeout=60)
     mount = f"type=bind,source={build},target=/programs,readonly"
     rows = []
+    ibex_rows, micro_rows = [], []
     for name in names:
         rtl = rtl_trace(work / f"{name}.csv")
         cycles, retired, stalls, redirects = metrics[name]
@@ -253,15 +274,32 @@ def main():
         reference = run([*docker, "--mount", mount, IMAGE, "--isa=RV32I_zicclsm", "--priv=m",
                          "-m0:65536", "--pc=0", "--disable-dtb", "--no-dm", "--log-commits",
                          f"--instructions={retired + 1}", f"/programs/{name}.elf"], build, log)
+        golden = spike_trace(reference)
         try:
-            compare(rtl, spike_trace(reference))
+            compare(rtl, golden)
         except ValueError as error:
             raise RuntimeError(f"First difference in {name}: {error}") from error
+        if args.ibex:
+            traces = {"uis": rtl}
+            for core in ibex_campaign.CORES[1:]:
+                trace = rtl_trace(build / "ibex" / name / f"{core}.csv")
+                try:
+                    compare(trace, golden)
+                except ValueError as error:
+                    raise RuntimeError(f"First difference in {core}/{name}: {error}") from error
+                traces[core] = trace
+            ibex_rows.append(dict(program=name, retired=retired, uis="PASS", ibex2="PASS", ibex3="PASS"))
+            if name in benchmarks:
+                nm = args.toolchain / "riscv64-unknown-elf-nm.exe"
+                micro_rows.extend(ibex_campaign.measurements(build, name, traces, nm, run))
         rows.append(dict(program=name, seed=generated.get(name), cycles=cycles, retired=retired, stalls=stalls,
                          redirects=redirects, cpi=round(cycles / retired, 6), result="PASS"))
         print(f"DIFF_PASS {name} cycles={cycles} retired={retired} CPI={cycles / retired:.3f}", flush=True)
 
     mutations = negative_checks(sources, build, memories) if args.negative_checks else {}
+    if args.ibex:
+        ibex_campaign.write_evidence(build, ibex_rows, micro_rows, names, sha)
+        print(f"IBEX_COMPARISON_PASS programs={len(ibex_rows)} cores=3 benchmarks={len(benchmarks)}", flush=True)
     (results / "xsim.log").write_text(text, encoding="utf-8")
     with (results / "resultados.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))

@@ -1,0 +1,24 @@
+CAPI=2:
+name: uis:rv32i:pipeline_compare:0.1
+
+filesets:
+  rtl:
+    depend:
+      - lowrisc:ibex:ibex_top
+    files:
+      - tb_ibex.sv: {file_type: systemVerilogSource}
+
+parameters:
+  RVFI:
+    datatype: bool
+    paramtype: vlogdefine
+
+targets:
+  default:
+    default_tool: verilator
+    toplevel: tb_ibex
+    filesets: [rtl]
+    parameters: [RVFI=true]
+    tools:
+      verilator:
+        mode: lint-only

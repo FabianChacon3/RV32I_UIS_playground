@@ -11,6 +11,7 @@ module tb_pipeline;
     reg [31:0] image [0:WORDS-1];
     string name, filename;
     integer manifest, count, trace_file, test_index, i;
+    integer cycle_file;
     integer cycles, retired, stalls, redirects, byte_index, mem_kind, mem_size, rd;
     reg done, store_now;
     reg [31:0] pc, instr, next_pc, mem_addr, mem_value, rd_value;
@@ -210,6 +211,12 @@ module tb_pipeline;
             trace_file = $fopen({name, ".csv"}, "w");
             if (!trace_file) $fatal(1, "Could not open trace");
             $fdisplay(trace_file, "pc,insn,next_pc,rd,rd_value,mem_kind,mem_addr,mem_size,mem_value");
+            cycle_file = 0;
+            if ($test$plusargs("retire_cycles")) begin
+                cycle_file = $fopen({name, "_cycles.csv"}, "w");
+                if (!cycle_file) $fatal(1, "Could not open retirement cycles");
+                $fdisplay(cycle_file, "cycle,load_hazard,redirects");
+            end
             done = 0; cycles = 0; retired = 0; stalls = 0; redirects = 0;
             store_bytesW = 0;
             reset = 0;
@@ -237,6 +244,7 @@ module tb_pipeline;
                         $fatal(1, "Unknown retirement field in %s at PC=%h instr=%h", name, pc, instr);
                     $fdisplay(trace_file, "%08h,%08h,%08h,%0d,%08h,%0d,%08h,%0d,%08h",
                               pc, instr, next_pc, rd, rd_value, mem_kind, mem_addr, mem_size, mem_value);
+                    if (cycle_file) $fdisplay(cycle_file, "%0d,%0d,%0d", cycles, stalls, redirects);
                     if (mem_kind == 2 && mem_addr == 32'hf000) begin
                         if (mem_value !== 1 || mem_size != 4)
                             $fatal(1, "TEST_FAIL %s tohost=%h", name, mem_value);
@@ -251,6 +259,7 @@ module tb_pipeline;
                 store_bytesW = store_bytesM;
             end
             $fclose(trace_file);
+            if (cycle_file) $fclose(cycle_file);
             if (!done) $fatal(1, "TEST_TIMEOUT %s pcF=%h retired=%0d", name, dut.pcF, retired);
             if (cycles != retired + 4 + stalls + 2*redirects)
                 $fatal(1, "Cycle accounting failed for %s", name);

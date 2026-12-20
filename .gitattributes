@@ -7,3 +7,4 @@
 *.png binary
 *.zip binary
 *.wdb binary
+tests/pipeline/ibex/*.sh text eol=lf
