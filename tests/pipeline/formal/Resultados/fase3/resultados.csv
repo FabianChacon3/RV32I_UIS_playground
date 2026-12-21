@@ -1,0 +1,6 @@
+tarea,modo,profundidad,resultado,esperado
+rvfi_retire,prove,12,PASS,PASS
+rvfi_retire_cover,cover,20,PASS,PASS
+mut_rvfi_store_byte,bmc,12,FAIL,FAIL
+mut_rvfi_operand,bmc,12,FAIL,FAIL
+mut_rvfi_illegal_source,bmc,12,FAIL,FAIL

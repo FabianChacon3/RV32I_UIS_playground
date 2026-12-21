@@ -1,0 +1,109 @@
+{
+  "creator": "Yosys 0.69 (git sha1 9f75ca1f9, Release, GNU /usr/bin/c++ 13.3.0)",
+  "modules": {
+    "RV32I_Pipe": {
+      "attributes": {
+        "src": "RV32I_Pipe.v:261.1-272.10",
+        "cells_not_processed": "00000000000000000000000000000001",
+        "hdlname": "RV32I_Pipe"
+      },
+      "parameter_default_values": {
+        "MEM_ADDR_BITS": "00000000000000000000000000001100"
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [ 2 ]
+        },
+        "WE_mem": {
+          "direction": "input",
+          "bits": [ 3 ]
+        },
+        "WD_mem": {
+          "direction": "input",
+          "bits": [ 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35 ]
+        },
+        "Reset": {
+          "direction": "input",
+          "bits": [ 36 ]
+        },
+        "INPUTSP1": {
+          "direction": "input",
+          "bits": [ 37, 38, 39, 40 ]
+        },
+        "READINGP1": {
+          "direction": "output",
+          "bits": [ 41, 42, 43, 44, 45, 46, 47 ]
+        }
+      },
+      "cells": {
+        "core": {
+          "hide_name": 0,
+          "type": "RV32I_Pipe_IRQ",
+          "parameters": {
+            "MEM_ADDR_BITS": "00000000000000000000000000001100"
+          },
+          "attributes": {
+            "module_not_derived": "00000000000000000000000000000001",
+            "src": "RV32I_Pipe.v:268.53-271.6"
+          },
+          "connections": {
+            "INPUTSP1": [ 37, 38, 39, 40 ],
+            "READINGP1": [ 41, 42, 43, 44, 45, 46, 47 ],
+            "Reset": [ 36 ],
+            "WD_mem": [ 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35 ],
+            "WE_mem": [ 3 ],
+            "clk": [ 2 ],
+            "irqExternal": [ "0" ],
+            "irqSoftware": [ "0" ],
+            "irqTimer": [ "0" ]
+          }
+        }
+      },
+      "netnames": {
+        "INPUTSP1": {
+          "hide_name": 0,
+          "bits": [ 37, 38, 39, 40 ],
+          "attributes": {
+            "src": "RV32I_Pipe.v:265.17-265.25"
+          }
+        },
+        "READINGP1": {
+          "hide_name": 0,
+          "bits": [ 41, 42, 43, 44, 45, 46, 47 ],
+          "attributes": {
+            "src": "RV32I_Pipe.v:266.18-266.27"
+          }
+        },
+        "Reset": {
+          "hide_name": 0,
+          "bits": [ 36 ],
+          "attributes": {
+            "src": "RV32I_Pipe.v:264.11-264.16"
+          }
+        },
+        "WD_mem": {
+          "hide_name": 0,
+          "bits": [ 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35 ],
+          "attributes": {
+            "src": "RV32I_Pipe.v:263.18-263.24"
+          }
+        },
+        "WE_mem": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "src": "RV32I_Pipe.v:262.16-262.22"
+          }
+        },
+        "clk": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "src": "RV32I_Pipe.v:262.11-262.14"
+          }
+        }
+      }
+    }
+  }
+}

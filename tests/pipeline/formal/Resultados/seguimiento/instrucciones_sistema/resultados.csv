@@ -1,0 +1,3 @@
+tarea,modo,profundidad,resultado,esperado
+csr_instructions,prove,12,PASS,PASS
+csr_instructions_cover,cover,16,PASS,PASS

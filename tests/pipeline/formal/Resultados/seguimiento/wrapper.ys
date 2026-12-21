@@ -1,0 +1,5 @@
+read_verilog RV32I_Pipe.v
+delete RV32I_Pipe_IRQ
+write_json wrapper_default.json
+chparam -set MEM_ADDR_BITS 12 RV32I_Pipe
+write_json wrapper_12.json

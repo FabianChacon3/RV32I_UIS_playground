@@ -18,6 +18,14 @@
             if ({1'b0,A} + 1 == {1'b0,f_address}) assert(b1 == f_value);
             if ({1'b0,A} + 2 == {1'b0,f_address}) assert(b2 == f_value);
             if ({1'b0,A} + 3 == {1'b0,f_address}) assert(b3 == f_value);
+`ifdef REAL_DATA_MEMORY
+            if (A == f_address) assert(RD[7:0] == f_value);
+            if ({1'b0,A} + 1 == {1'b0,f_address} &&
+                    (funct3 == 1 || funct3 == 5 || funct3 == 2))
+                assert(RD[15:8] == f_value);
+            if ({1'b0,A} + 2 == {1'b0,f_address} && funct3 == 2) assert(RD[23:16] == f_value);
+            if ({1'b0,A} + 3 == {1'b0,f_address} && funct3 == 2) assert(RD[31:24] == f_value);
+`endif
         end
         if (WE && f_bytes != 0 && {1'b0,A} + f_bytes <= (33'd1 << N)) begin
             for (f_j = 0; f_j < 4; f_j = f_j + 1) begin

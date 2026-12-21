@@ -93,6 +93,7 @@
                 assert(raw2D == 0 || rs2D != 0);
             end
 `ifndef IRQ_LATENCY
+`ifndef IRQ_HANDLER_LATENCY
             cover(active && faultM && validE && exceptionE && irqRequestE);
             cover(active && faultM && validE && transferE);
             cover(active && redirect && validD && memWriteD);
@@ -100,6 +101,7 @@
             cover(active && interruptE);
             cover(active && trapW && interruptW);
             cover((Reset || WE_mem) && validM && memWriteM && validW && regWriteW);
+`endif
 `endif
         end
     end

@@ -1,0 +1,94 @@
+
+****** xsim v2024.2 (64-bit)
+  **** SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
+  **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+  **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+  **** Start of session at: Sun Dec 20 17:58:53 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/tb_pipeline/xsim_script.tcl
+# xsim {tb_pipeline} -testplusarg retire_cycles -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+Cargando program_ram0.mem ...
+Cargando program_ram1.mem ...
+Cargando program_ram2.mem ...
+Cargando program_ram3.mem ...
+PIPE_IO_PASS
+PIPE_CANCEL_PASS reset=1
+PIPE_CANCEL_PASS reset=0
+PIPE_PASS hazards cycles=60 retired=48 stalls=2 redirects=3
+PIPE_PASS simple cycles=8 retired=4 stalls=0 redirects=0
+PIPE_PASS add cycles=464 retired=428 stalls=0 redirects=16
+PIPE_PASS addi cycles=223 retired=205 stalls=0 redirects=7
+PIPE_PASS and cycles=484 retired=448 stalls=0 redirects=16
+PIPE_PASS andi cycles=179 retired=161 stalls=0 redirects=7
+PIPE_PASS auipc cycles=31 retired=21 stalls=0 redirects=3
+PIPE_PASS beq cycles=312 retired=254 stalls=0 redirects=27
+PIPE_PASS bge cycles=348 retired=272 stalls=0 redirects=36
+PIPE_PASS bgeu cycles=373 retired=297 stalls=0 redirects=36
+PIPE_PASS blt cycles=312 retired=254 stalls=0 redirects=27
+PIPE_PASS bltu cycles=337 retired=279 stalls=0 redirects=27
+PIPE_PASS bne cycles=316 retired=254 stalls=0 redirects=29
+PIPE_PASS fence cycles=70 retired=64 stalls=0 redirects=1
+PIPE_PASS jal cycles=28 retired=18 stalls=0 redirects=3
+PIPE_PASS jalr cycles=108 retired=78 stalls=0 redirects=13
+PIPE_PASS lb cycles=236 retired=216 stalls=2 redirects=7
+PIPE_PASS lbu cycles=236 retired=216 stalls=2 redirects=7
+PIPE_PASS lh cycles=252 retired=232 stalls=2 redirects=7
+PIPE_PASS lhu cycles=261 retired=241 stalls=2 redirects=7
+PIPE_PASS lw cycles=266 retired=246 stalls=2 redirects=7
+PIPE_PASS ld_st cycles=1076 retired=926 stalls=144 redirects=1
+PIPE_PASS lui cycles=34 retired=28 stalls=0 redirects=1
+PIPE_PASS ma_data cycles=403 retired=343 stalls=54 redirects=1
+PIPE_PASS or cycles=487 retired=451 stalls=0 redirects=16
+PIPE_PASS ori cycles=186 retired=168 stalls=0 redirects=7
+PIPE_PASS sb cycles=463 retired=417 stalls=0 redirects=21
+PIPE_PASS sh cycles=516 retired=470 stalls=0 redirects=21
+PIPE_PASS sw cycles=523 retired=477 stalls=0 redirects=21
+PIPE_PASS st_ld cycles=452 retired=446 stalls=0 redirects=1
+PIPE_PASS sll cycles=492 retired=456 stalls=0 redirects=16
+PIPE_PASS slli cycles=222 retired=204 stalls=0 redirects=7
+PIPE_PASS slt cycles=458 retired=422 stalls=0 redirects=16
+PIPE_PASS slti cycles=218 retired=200 stalls=0 redirects=7
+PIPE_PASS sltiu cycles=218 retired=200 stalls=0 redirects=7
+PIPE_PASS sltu cycles=458 retired=422 stalls=0 redirects=16
+PIPE_PASS sra cycles=511 retired=475 stalls=0 redirects=16
+PIPE_PASS srai cycles=237 retired=219 stalls=0 redirects=7
+PIPE_PASS srl cycles=505 retired=469 stalls=0 redirects=16
+PIPE_PASS srli cycles=231 retired=213 stalls=0 redirects=7
+PIPE_PASS sub cycles=456 retired=420 stalls=0 redirects=16
+PIPE_PASS xor cycles=486 retired=450 stalls=0 redirects=16
+PIPE_PASS xori cycles=188 retired=170 stalls=0 redirects=7
+PIPE_PASS stress_00000001 cycles=746 retired=557 stalls=35 redirects=75
+PIPE_PASS stress_00000002 cycles=754 retired=561 stalls=39 redirects=75
+PIPE_PASS stress_00000003 cycles=759 retired=564 stalls=35 redirects=78
+PIPE_PASS stress_00000004 cycles=755 retired=564 stalls=39 redirects=74
+PIPE_PASS stress_00000005 cycles=762 retired=556 stalls=44 redirects=79
+PIPE_PASS stress_00000006 cycles=760 retired=567 stalls=43 redirects=73
+PIPE_PASS stress_00000007 cycles=757 retired=570 stalls=41 redirects=71
+PIPE_PASS stress_00000008 cycles=763 retired=557 stalls=44 redirects=79
+PIPE_PASS stress_00000009 cycles=750 retired=555 stalls=39 redirects=76
+PIPE_PASS stress_0000000a cycles=749 retired=567 stalls=34 redirects=72
+PIPE_PASS stress_0000000b cycles=735 retired=545 stalls=30 redirects=78
+PIPE_PASS stress_0000000c cycles=758 retired=569 stalls=35 redirects=75
+PIPE_PASS stress_0000000d cycles=745 retired=556 stalls=37 redirects=74
+PIPE_PASS stress_0000000e cycles=755 retired=565 stalls=38 redirects=74
+PIPE_PASS stress_0000000f cycles=757 retired=559 stalls=40 redirects=77
+PIPE_PASS stress_00000010 cycles=752 retired=560 stalls=36 redirects=76
+PIPE_PASS micro_alu_independent cycles=83 retired=79 stalls=0 redirects=0
+PIPE_PASS micro_alu_raw cycles=83 retired=79 stalls=0 redirects=0
+PIPE_PASS micro_load_independent cycles=147 retired=143 stalls=0 redirects=0
+PIPE_PASS micro_load_use cycles=211 retired=143 stalls=64 redirects=0
+PIPE_PASS micro_branch_not_taken cycles=81 retired=77 stalls=0 redirects=0
+PIPE_PASS micro_branch_taken cycles=209 retired=77 stalls=0 redirects=64
+PIPE_PASS micro_jalr_raw cycles=337 retired=205 stalls=0 redirects=64
+PIPE_ASSERTIONS monitored=27117 holds=884 flushes=1933
+PIPE_COVER load_alu=368 load_store_address=64 load_store_data=313 load_branch=123 load_jalr=16
+PIPE_COVER m_rs1=5101 m_rs2=2942 w_rs1=2375 w_rs2=665 m_priority=1296
+PIPE_COVER branch_not_taken=1799 branch_taken=1745 backward=1410 discard_store=221 discard_write=1442 cancel_busy=2
+PIPE_SUITE_PASS programs=66
+$finish called at time : 271170 ns : File "D:/25-II/1.Arquitectura/LABS/tests/pipeline/build/monitor_271ff00e059f/tb_pipeline.sv" Line 295
+exit
+INFO: [Common 17-206] Exiting xsim at Sun Dec 20 17:59:00 2026...

@@ -1,0 +1,9 @@
+Yosys 0.69 (git sha1 9f75ca1f9, Release, GNU /usr/bin/c++ 13.3.0)
+SBY v0.69-dirty
+Yices 2.7.0
+Copyright SRI International.
+Linked with GMP 6.3.0
+Copyright Free Software Foundation, Inc.
+Build date: 2026-09-22
+Platform: x86_64-pc-linux-gnu (release)
+Revision: 8a8af407a3f6c74bdfe2058e75331de948499d07

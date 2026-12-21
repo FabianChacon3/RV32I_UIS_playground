@@ -1,0 +1,13 @@
+tarea,modo,profundidad,resultado,esperado
+instruction,prove,12,PASS,PASS
+instruction_cover,cover,20,PASS,PASS
+csr_instructions,prove,12,PASS,PASS
+csr_instructions_cover,cover,16,PASS,PASS
+rvfi_traps,prove,12,PASS,PASS
+rvfi_traps_cover,cover,20,PASS,PASS
+irq_handler,prove,12,PASS,PASS
+irq_handler_cover,cover,20,PASS,PASS
+pipeline_dmem,prove,10,PASS,PASS
+pipeline_dmem_cover,cover,16,PASS,PASS
+mut_instruction_ram,bmc,12,FAIL,FAIL
+mut_instruction_csr,bmc,12,FAIL,FAIL

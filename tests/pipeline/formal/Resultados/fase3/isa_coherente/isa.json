@@ -1,0 +1,576 @@
+{
+  "upstream": "c992aa61fdfe0846c5ed90324c596202a1c69b76",
+  "image": "hpretl/iic-osic-tools@sha256:b87b3f1af9ba72d9486466ea777cf4248e96e20d9dba76d67259bc185db3859c",
+  "checks": [
+    {
+      "check": "causal_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_add_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_add_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_addi_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_addi_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_and_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_and_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_andi_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_andi_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_auipc_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_auipc_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_beq_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_beq_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_bge_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_bge_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_bgeu_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_bgeu_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_blt_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_blt_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_bltu_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_bltu_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_bne_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_bne_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_jal_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_jal_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_jalr_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_jalr_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_lb_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_lb_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_lbu_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_lbu_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_lh_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_lh_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_lhu_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_lhu_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_lui_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_lui_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_lw_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_lw_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_or_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_or_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_ori_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_ori_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sb_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sb_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sh_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sh_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sll_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sll_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_slli_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_slli_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_slt_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_slt_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_slti_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_slti_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sltiu_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sltiu_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sltu_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sltu_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sra_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sra_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_srai_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_srai_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_srl_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_srl_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_srli_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_srli_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sub_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sub_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sw_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_sw_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_xor_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_xor_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_xori_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "insn_xori_ch0_cover",
+      "status": "PASS",
+      "mode": "cover",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "pc_fwd_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "reg_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    },
+    {
+      "check": "unique_ch0",
+      "status": "PASS",
+      "mode": "bmc",
+      "check_cycle": 16,
+      "depth": 17
+    }
+  ],
+  "source_hashes": {
+    "ALU_decoder.v": "e70c7354a29c49191df6f65e94d87a5f1559bc29068f4c64799a2dd11266794a",
+    "alu_top.v": "8a344f5cd58d853dccccf2801e4b1731bbbc8d1a9dba41e5c79dcf1c7bd47775",
+    "and32.v": "4642d3af2fd2d152229e4b7acb36247ca8e11ec6bae9b1d61ddfcc4e4b5a5d4e",
+    "checks.cfg": "a9e90f35f6a77b64a1487dfd2304cbea42ca4f8ea514782aa7d2d7b4e6ebc51f",
+    "Hazard_Unit.v": "b961141d223773473c6c777c9af371a5f43b180badbac892aca8aa3b11f45dcd",
+    "ImmExt.v": "3d0673841388aef88758ca34dd49f25656deb776766277bd343629d1fb0a7f2e",
+    "Machine_CSRS.v": "c419fd3cd96ed41c592ffe6935dce2fd2c3be9cf2eb5cac92e82f874bd18b8f2",
+    "Machine_Interrupts.v": "d487ef58fb4d5fa3e80725d988f5139b643b25a80ff03570e9621af55d2a56d3",
+    "Main_decoder.v": "8c976fecbf5d6da12c4adb48b314c50ef891c2c215130ad2185270f1083cd27a",
+    "memorias.sv": "e7efa0d688165b1e7f5e9d3a3c496e93caf6a60ae1b2f3c8591ad3c303b9c8b1",
+    "mux2_1.v": "0e1d06ccbc805f22ea15785bd175f27ed12fc100d0064d3e268819de6129ea3b",
+    "mux8_1_32.v": "566ed20422a14fe5fda36a594fd4de4fc488bb1375ab9ec66646662f11b407b2",
+    "or32.v": "11cd84d8d00e9b0cae6917eb482751f1408ff66e1e89f2b1a6f127e6441631ce",
+    "Pipeline_Decoder.v": "895b71aff3e075c539766337cd6937c3d0dfa80208c0e1112ca6b86c96821410",
+    "regfile.v": "699bc946ae46f37df9bcc61c1285802948ca325ebacecff5d3390835d1ff0130",
+    "RV32I_Pipe.v": "e81dd49a1e8f257d52feb1ec5ee759438028482f558a7c9e1a6430e599654560",
+    "shifter_top.v": "48e19d651a6ad3baf90e41058b6b4ee7cb48561e87e75f0235bfe6c9e073869b",
+    "wrapper.sv": "350047b92b0442f4978c5a3169ab2c625eaad584e9f2384a6d4642181400e7a8",
+    "xor32.v": "43bdbd046884fc5e84f0047fef25d3dc5f1fb5287c2ca6457b6c946bfc3393e8",
+    "zero_extend_comp.v": "807f8d23e1ebb49f07183a56ef40c65659a7c4903cd09e62313c87c1e3723062"
+  },
+  "coherent_imem": true,
+  "scope": "Bounded RV32I semantics with abstract memory. Simulation evidence is recorded separately."
+}

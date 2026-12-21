@@ -1,0 +1,51 @@
+{
+  "image": "hpretl/iic-osic-tools@sha256:b87b3f1af9ba72d9486466ea777cf4248e96e20d9dba76d67259bc185db3859c",
+  "sources": {
+    "core/pipeline/Hazard_Unit.v": "b961141d223773473c6c777c9af371a5f43b180badbac892aca8aa3b11f45dcd",
+    "core/pipeline/Machine_CSRS.v": "c419fd3cd96ed41c592ffe6935dce2fd2c3be9cf2eb5cac92e82f874bd18b8f2",
+    "core/pipeline/Machine_Interrupts.v": "d487ef58fb4d5fa3e80725d988f5139b643b25a80ff03570e9621af55d2a56d3",
+    "core/pipeline/Pipeline_Decoder.v": "895b71aff3e075c539766337cd6937c3d0dfa80208c0e1112ca6b86c96821410",
+    "core/pipeline/RV32I_Pipe.v": "7b6705caa2c437b71e37b05abe4a2b6684481f8e0643eb8ede0d7760d2b41e48",
+    "core/monociclo/regfile.v": "699bc946ae46f37df9bcc61c1285802948ca325ebacecff5d3390835d1ff0130",
+    "core/monociclo/ImmExt.v": "3d0673841388aef88758ca34dd49f25656deb776766277bd343629d1fb0a7f2e",
+    "core/monociclo/Main_decoder.v": "8c976fecbf5d6da12c4adb48b314c50ef891c2c215130ad2185270f1083cd27a",
+    "core/monociclo/ALU_decoder.v": "e70c7354a29c49191df6f65e94d87a5f1559bc29068f4c64799a2dd11266794a",
+    "core/monociclo/alu_top.v": "8a344f5cd58d853dccccf2801e4b1731bbbc8d1a9dba41e5c79dcf1c7bd47775",
+    "core/monociclo/zero_extend_comp.v": "807f8d23e1ebb49f07183a56ef40c65659a7c4903cd09e62313c87c1e3723062",
+    "core/monociclo/shifter_top.v": "48e19d651a6ad3baf90e41058b6b4ee7cb48561e87e75f0235bfe6c9e073869b",
+    "core/monociclo/mux2_1.v": "0e1d06ccbc805f22ea15785bd175f27ed12fc100d0064d3e268819de6129ea3b",
+    "core/monociclo/mux8_1_32.v": "566ed20422a14fe5fda36a594fd4de4fc488bb1375ab9ec66646662f11b407b2",
+    "core/monociclo/and32.v": "4642d3af2fd2d152229e4b7acb36247ca8e11ec6bae9b1d61ddfcc4e4b5a5d4e",
+    "core/monociclo/or32.v": "11cd84d8d00e9b0cae6917eb482751f1408ff66e1e89f2b1a6f127e6441631ce",
+    "core/monociclo/xor32.v": "43bdbd046884fc5e84f0047fef25d3dc5f1fb5287c2ca6457b6c946bfc3393e8",
+    "core/monociclo/Data_memory.v": "3ef9b5ca2730adce8003c2204e0c4063c9dc3b73dcaaf233bcdf374b83e1f08a"
+  },
+  "tasks": [
+    {
+      "tarea": "csr_instructions",
+      "modo": "prove",
+      "profundidad": 12,
+      "resultado": "PASS",
+      "esperado": "PASS"
+    },
+    {
+      "tarea": "csr_instructions_cover",
+      "modo": "cover",
+      "profundidad": 16,
+      "resultado": "PASS",
+      "esperado": "PASS"
+    }
+  ],
+  "versions": "Yosys 0.69 (git sha1 9f75ca1f9, Release, GNU /usr/bin/c++ 13.3.0)\nSBY v0.69-dirty\nYices 2.7.0\nCopyright SRI International.\nLinked with GMP 6.3.0\nCopyright Free Software Foundation, Inc.\nBuild date: 2026-09-22\nPlatform: x86_64-pc-linux-gnu (release)\nRevision: 8a8af407a3f6c74bdfe2058e75331de948499d07\n",
+  "property_hashes": {
+    "csr_instruction_properties.svh": "04a94af095d96671e8adc3a2ed67ab2bc99f21a4be43da563200cd398ba7cbc9",
+    "csr_properties.svh": "816e8b664a20beae94c68ceb49662c15ef1f7552b3fa7215cbfce290f4b56f26",
+    "instruction_properties.svh": "c41226f98c17b2edf8bc7e7f1a69081bd7976b8f38e81363c6969d4b0fb0182d",
+    "memory_properties.svh": "23970aa6aee6f8985864513e8540f928b04adeb9b37e8d891c42ab34d24bd857",
+    "pipeline_memory_properties.svh": "cf632cfec7646403df096a21bd869b54a0412b22f2b9a968f32111e24fbb85fc",
+    "pipeline_properties.svh": "2952e5ad8b66fba16ea35cb99a2099a60b7fe99709c1a41641295cf63069825e",
+    "rvfi_monitor.svh": "e988fdc20e04b132e0e63d51d4379a6b685f3bdde51bc168a660ec353242bfd4",
+    "rvfi_trap_properties.svh": "e745eb01b658921c9c76d1b7f4d66ac168a8076ecfcecfb58b21823140a73da4"
+  },
+  "scope": "Control safety with unconstrained abstract read responses. RAM byte coherence is proved separately on the real memory."
+}

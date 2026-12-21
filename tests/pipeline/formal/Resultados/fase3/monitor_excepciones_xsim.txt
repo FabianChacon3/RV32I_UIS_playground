@@ -1,0 +1,41 @@
+
+****** xsim v2024.2 (64-bit)
+  **** SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
+  **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+  **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+  **** Start of session at: Sun Dec 20 18:13:58 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/tb_excepciones/xsim_script.tcl
+# xsim {tb_excepciones} -wdb {ondas.wdb} -autoloadwcfg -tclbatch {waves.tcl}
+Time resolution is 1 ps
+source waves.tcl
+## log_wave {/tb_excepciones/clk /tb_excepciones/reset /tb_excepciones/dut/pcF /tb_excepciones/dut/instrF /tb_excepciones/dut/validD /tb_excepciones/dut/pcD /tb_excepciones/dut/validE /tb_excepciones/dut/pcE /tb_excepciones/dut/instrE /tb_excepciones/dut/redirect /tb_excepciones/dut/targetE /tb_excepciones/dut/validM /tb_excepciones/dut/pcM /tb_excepciones/dut/storeEnable /tb_excepciones/dut/aluM /tb_excepciones/dut/storeM /tb_excepciones/dut/validW /tb_excepciones/dut/pcW /tb_excepciones/dut/writeback /tb_excepciones/dut/rdW /tb_excepciones/dut/resultW /tb_excepciones/dut/trapE /tb_excepciones/dut/trapM /tb_excepciones/dut/trapW /tb_excepciones/dut/exceptionCauseE /tb_excepciones/dut/trapVectorE /tb_excepciones/dut/trapValueW /tb_excepciones/dut/csrs/mepc /tb_excepciones/dut/csrs/mcause}
+## run 16 us
+Cargando program_ram0.mem ...
+Cargando program_ram1.mem ...
+Cargando program_ram2.mem ...
+Cargando program_ram3.mem ...
+OBS,ecall_m,27,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,0000000b,00000024,0000004d,00000000,00000000,00000000,00000000,00000000,1,1
+OBS,ebreak,27,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,00000003,00000024,0000004d,00000000,00000000,00000024,00000000,00000000,1,1
+OBS,encoding_cero,27,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,00000002,00000024,0000004d,00000000,00000000,00000000,00000000,00000000,1,1
+OBS,mul_sin_m,27,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,00000002,00000024,0000004d,00000000,00000000,02060533,00000000,00000000,1,1
+OBS,beq_desalineado,27,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,00000000,00000024,0000004d,00000000,00000000,00000026,00000000,00000000,1,1
+OBS,jal_desalineado,27,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,00000000,00000024,0000004d,00000000,00000000,00000026,00000000,00000000,1,1
+OBS,jalr_desalineado,30,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,00000000,00000030,0000004d,00000000,00000000,00000032,00000000,00000000,1,1
+OBS,bne_no_tomado,27,1,1,0,00000000,0,0,00000000,00000001,0000002d,00000063,ffffffff,ffffffff,0000004d,00000063,00000000,ffffffff,00000000,00000000,0,0
+OBS,jalr_impar_alineado,28,1,1,1,00000040,0,0,00000000,00000001,0000002d,00000000,ffffffff,ffffffff,00000034,00000000,00000001,ffffffff,00000000,00000000,0,0
+OBS,ecall_descartado,25,1,1,1,00000038,0,0,00000000,00000001,0000002d,00000000,ffffffff,ffffffff,0000004d,00000000,00000001,ffffffff,00000000,00000000,0,0
+OBS,mret_reanuda,51,1,0,0,00000000,1,0,00000000,00000001,0000002d,00000063,0000000b,0000002c,0000004d,00000063,00000000,00000000,00000080,00000088,1,1
+OBS,mtvec_reenvio_prioridad,29,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,0000000b,0000002c,0000004d,00000000,00000000,00000000,00000000,00000000,1,1
+OBS,mtvec_desde_lw,27,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,0000000b,00000020,0000004d,00000000,00000000,00000000,00000000,00000000,1,1
+OBS,shift_reservado,27,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,00000002,00000024,0000004d,00000000,00000000,02001513,00000000,00000000,1,1
+OBS,jalr_funct3_ilegal,27,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,00000002,00000024,0000004d,00000000,00000000,00001567,00000000,00000000,1,1
+OBS,csr_inexistente,27,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,00000002,00000024,0000004d,00000000,00000000,5ff02573,00000000,00000000,1,1
+OBS,operaciones_csr,39,1,1,0,00000000,0,0,00000000,00000001,0000002d,00000000,ffffffff,ffffffff,00000000,00000003,00000007,ffffffff,00000005,00000000,0,0
+OBS,trap_tras_escrituras_csr,30,1,0,0,00000000,1,0,00000000,00000002,0000002d,00000000,0000000b,00000030,0000004d,00000000,00000000,00000000,00000000,00000000,1,1
+EXCEPTION_SIM_COMPLETE cases=18
+$finish called at time : 5650 ns : File "D:/25-II/1.Arquitectura/LABS/tests/pipeline/build/monitor_cfd4824dff1e/tb_excepciones.sv" Line 145
+## quit
+INFO: [Common 17-206] Exiting xsim at Sun Dec 20 18:14:02 2026...
