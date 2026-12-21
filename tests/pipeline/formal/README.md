@@ -5,17 +5,27 @@ La campaña ejecuta el [plan del proyecto](../../../docs/PLAN_VERIFICACION_FORMA
 Desde la raíz del repositorio, con Python y Docker Desktop activos, los siguientes comandos crean una ejecución independiente bajo `tests/pipeline/build/`.
 
 ```powershell
-python tests/pipeline/formal/run.py --publish
-python tests/pipeline/formal/isa.py --publish
-python tests/pipeline/formal/validar_monitor.py
+$salida = 'tests/pipeline/build/repeticion_formal'
+python tests/pipeline/formal/run.py --output $salida
+python tests/pipeline/formal/isa.py --output $salida
+python tests/pipeline/formal/validar_monitor.py --output $salida
+python tests/pipeline/formal/validar_monitor.py --memory-irq --output $salida
+python tests/pipeline/formal/validar_monitor.py --exceptions --output $salida
+python tests/pipeline/formal/wrapper.py --output $salida
 ```
 
-El primer comando ejecuta las propiedades, las coberturas y las mutaciones de control. Devuelve un error si alguna demostración o cobertura falla o si un defecto inyectado pasa inadvertido. El segundo genera los controles de riscv-formal y sus testigos de instrucciones. La primera ejecución descarga el repositorio de referencia. Se exige la revisión fijada en `isa.py`, que también se registra en los resultados.
+El primer comando demuestra reglas del pipeline, busca ejemplos y comprueba que las pruebas detecten errores introducidos a propósito. El segundo ejecuta los controles de instrucciones con riscv-formal y comprueba que cada instrucción evaluada pueda ejecutarse. La primera ejecución descarga el repositorio de referencia. Se exige la revisión fijada en `isa.py`, que también se registra en los resultados.
 
-El tercer comando contrasta el monitor pasivo RVFI con los efectos observados en XSim y ejecuta la regresión diferencial de Spike e Ibex. Usa las mismas herramientas y dependencias descritas en el [reporte del pipeline](../REPORTE.md) y el [entorno de Ibex](../ibex/README.md).
+El modo normal de `validar_monitor.py` compara los 66 programas con Spike e Ibex. Los modos dirigidos comprueban RVFI en los 21 casos de memoria e interrupciones y los 18 de excepciones. `wrapper.py` comprueba dónde se conecta cada puerto y que las tres entradas de interrupción están fijadas a cero. [Requisitos de XSim y Spike](../REPORTE.md) · [Entorno de Ibex](../ibex/README.md)
+
+Para repetir la campaña de la fase 3 con palabras de instrucción fijas por dirección, se puede usar una carpeta de resultados aparte.
+
+```powershell
+python tests/pipeline/formal/isa.py --coherent-imem --depth 16 --jobs 6 --output "$salida/isa_coherente"
+```
 
 La imagen EDA se fija por digest en los ejecutores. Contiene Yosys, SymbiYosys y Yices. Los contenedores de las demostraciones se ejecutan con la red deshabilitada. Las configuraciones `.sby` se generan junto a la copia exacta de las fuentes instrumentadas y se conservan en las evidencias.
 
-Las propiedades de control usan respuestas de memoria arbitrarias. Esta sobreaproximación incluye contenidos incoherentes y sirve para demostrar seguridad del control. La coherencia por bytes se comprueba sobre `Data_memory` real, con su tamaño de 64 KiB. En los controles ISA se conserva la extensión de signo y de ceros de las cargas. El modelo PMA refleja las fronteras de RAM y MMIO.
+Las pruebas de control admiten cualquier palabra que la memoria devuelva, incluso si dos lecturas de la misma dirección devuelven valores distintos. La prueba integrada de cargas y escrituras usa el módulo real de RAM de 64 KiB. Los controles ISA comprueban las instrucciones con carga de signo o ceros y usan los límites actuales de RAM y memoria de periféricos.
 
-Las fuentes RTL instrumentadas se crean dentro de cada ejecución temporal. El monitor RVFI y las propiedades se añaden a esas copias, que quedan incluidas en la evidencia. Los modelos ISA se toman de la referencia fijada. El adaptador RVFI y las hipótesis de memoria forman parte de la base de confianza que debe revisar quien evalúe los resultados.
+Cada ejecución conserva las copias de RTL a las que se añadieron las señales de RVFI y las comprobaciones. La carpeta de resultados incluye las versiones de las herramientas, los supuestos y las trazas de los ejemplos encontrados.

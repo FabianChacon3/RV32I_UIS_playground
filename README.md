@@ -77,7 +77,7 @@ La campaña de memoria e interrupciones verifica 12 escenarios de acceso y arbit
 
 El [plan de verificación formal](docs/PLAN_VERIFICACION_FORMAL.md) propone comprobar el retiro preciso, los riesgos del pipeline y la respuesta a interrupciones con propiedades y contraejemplos reproducibles.
 
-La [campaña formal](tests/pipeline/formal/REPORTE.md) registra las propiedades demostradas por inducción y los 41 controles acotados de riscv-formal, junto con las coberturas y el alcance pendiente.
+La verificación formal comprobó el seguimiento de una instrucción hasta que termina o se descarta, el control de las escrituras y la respuesta a interrupciones. Pasaron también 41 comprobaciones de instrucciones y consistencia del retiro con una ventana de 16 ciclos y palabras de instrucción fijas por dirección. [Estado por fase y resultados](tests/pipeline/formal/REPORTE.md)
 
 ## Reproducir
 

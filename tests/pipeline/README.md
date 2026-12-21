@@ -10,7 +10,7 @@ La [campaña de memoria e interrupciones](memoria_irq/REPORTE.md) comprueba los 
 
 El [plan de verificación formal](../../docs/PLAN_VERIFICACION_FORMAL.md) define las propiedades por etapa, el monitor RVFI, los supuestos de memoria y los criterios de cierre.
 
-La [campaña formal ejecutada](formal/REPORTE.md) contiene las demostraciones, las comprobaciones acotadas de RV32I, las coberturas y los contraejemplos de controles negativos.
+Las fases 1 y 2 verificaron las unidades de control y siguieron una instrucción desde su entrada hasta que termina o se descarta. El informe incluye las pruebas de memoria e interrupciones y explica los fallos detectados en el registro RVFI. [Estado por fase y resultados](formal/REPORTE.md)
 
 ```powershell
 python tests/pipeline/run.py --audit

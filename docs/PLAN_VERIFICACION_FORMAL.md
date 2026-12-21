@@ -1,6 +1,6 @@
 # Plan de verificación formal del pipeline RV32I
 
-**Estado · Campaña ejecutada con cierre parcial.** El [reporte de ejecución](../tests/pipeline/formal/REPORTE.md) registra las demostraciones inductivas, los controles acotados de ISA, los testigos, las mutaciones y los puntos abiertos. La meta de cierre completo sigue siendo demostrar que toda instrucción descartada carece de efectos, incluyendo la correspondencia entre aceptación, cancelación y retiro.
+**Estado actual.** Las fases 1 y 2 están completas para el diseño actual. La fase 3 comprobó los campos enumerados de RVFI y amplió a 16 ciclos la campaña de instrucciones. El informe describe las pruebas de memoria e interrupciones, sus resultados y los supuestos que limitan cada conclusión. [Estado y resultados por fase](../tests/pipeline/formal/REPORTE.md)
 
 ## Alcance y línea base
 
