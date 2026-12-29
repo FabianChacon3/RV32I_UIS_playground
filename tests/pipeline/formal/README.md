@@ -24,8 +24,38 @@ Para repetir la campaña de la fase 3 con palabras de instrucción fijas por dir
 python tests/pipeline/formal/isa.py --coherent-imem --depth 16 --jobs 6 --output "$salida/isa_coherente"
 ```
 
+La ampliación de la fase 4 se puede reproducir por bloque. Cada carpeta conserva resultados y trazas de la prueba del diseño actual y de los errores introducidos deliberadamente en copias de prueba.
+
+```powershell
+python tests/pipeline/formal/run.py --only pipeline_dmem pipeline_dmem_cover --output "$salida/fase4/dmem"
+python tests/pipeline/formal/run.py --only machine_events machine_events_cover mut_fault_address mut_irq_csr_bypass --output "$salida/fase4/eventos"
+python tests/pipeline/formal/run.py --only imem imem_cover pipeline_imem pipeline_imem_cover mut_imem_alias --output "$salida/fase4/imem"
+```
+
 La imagen EDA se fija por digest en los ejecutores. Contiene Yosys, SymbiYosys y Yices. Los contenedores de las demostraciones se ejecutan con la red deshabilitada. Las configuraciones `.sby` se generan junto a la copia exacta de las fuentes instrumentadas y se conservan en las evidencias.
 
-Las pruebas de control admiten cualquier palabra que la memoria devuelva, incluso si dos lecturas de la misma dirección devuelven valores distintos. La prueba integrada de cargas y escrituras usa el módulo real de RAM de 64 KiB. Los controles ISA comprueban las instrucciones con carga de signo o ceros y usan los límites actuales de RAM y memoria de periféricos.
+Las pruebas generales de control y eventos admiten cualquier palabra que la memoria devuelva, incluso si dos lecturas de la misma dirección devuelven valores distintos. La prueba integrada de cargas y escrituras usa el módulo real de RAM de 64 KiB. Las tareas de IMEM usan los cuatro bancos de memoria reales, con contenido inicial libre y escrituras por el puerto de carga. La campaña comprueba accesos por byte, extensión de signo o ceros, cruces de regiones y las prioridades de los eventos de máquina.
 
 Cada ejecución conserva las copias de RTL a las que se añadieron las señales de RVFI y las comprobaciones. La carpeta de resultados incluye las versiones de las herramientas, los supuestos y las trazas de los ejemplos encontrados.
+
+## Cierre de la fase 5
+
+La reproducción en XSim ejecuta tres escenarios con el core actual y con los mismos errores deliberados del ejecutor formal de eventos. Se conservan los valores observados, las compilaciones y las ondas de simulación.
+
+```powershell
+python tests/pipeline/formal/reproducir.py --output "$salida/reproduccion"
+```
+
+El [ejecutor de cierre](cerrar.py) verifica los resultados archivados de la fase 5, coteja los hashes del RTL y las propiedades, revisa las relecturas de IMEM en las trazas ISA y genera la matriz consolidada. La fase 5 corresponde al RTL anterior a la optimización de memoria, ALU y CSR. El siguiente comando coteja las evidencias con las fuentes de esa versión:
+
+```powershell
+python tests/pipeline/formal/cerrar.py --reference-rtl tests/optimizacion/Resultados/referencia.zip
+```
+
+La [campaña de optimización](../../optimizacion/REPORTE.md) incorpora la equivalencia de ALU y las comprobaciones de IMEM y DMEM síncronas e integradas. Sus resultados se conservan en una carpeta independiente.
+
+Para generar un cierre separado de la fase 5 desde una copia del RTL y los ejecutores de referencia, ejecutar los bloques de control e ISA en `"$salida/control"` e `"$salida/isa"`, el top en `"$salida/wrapper"` y la reproducción en `"$salida/reproduccion"`. La auditoría histórica se ejecuta con `python tests/pipeline/run.py --audit`. Los tres modos de `validar_monitor.py` conservan sus resultados en `"$salida/monitor"`. Los ejecutores imprimen el directorio temporal de cada ejecución. Usar el directorio de la auditoría y el de la regresión de 66 programas para reunir las evidencias en la matriz nueva.
+
+```powershell
+python tests/pipeline/formal/cerrar.py --results $salida --audit-build $auditoria --simulation-build $regresion --directed-results "$salida/monitor"
+```

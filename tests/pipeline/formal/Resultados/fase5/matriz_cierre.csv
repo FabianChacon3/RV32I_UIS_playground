@@ -1,0 +1,309 @@
+grupo,prueba,alcance,supuestos,metodo,profundidad,resultado,evidencia
+Control,irq,Prioridad y máscaras de las tres IRQ,Entradas combinacionales libres,Inducción,2,DEMOSTRADA,control/evidencias.zip#irq/status
+Control,irq_cover,Prioridad y máscaras de las tres IRQ,Entradas combinacionales libres,Alcanzabilidad,2,ALCANZADA,control/evidencias.zip#irq_cover/status
+Control,hazards,Reenvío y bloqueo por dependencia de carga,Entradas combinacionales libres,Inducción,2,DEMOSTRADA,control/evidencias.zip#hazards/status
+Control,hazards_cover,Reenvío y bloqueo por dependencia de carga,Entradas combinacionales libres,Alcanzabilidad,2,ALCANZADA,control/evidencias.zip#hazards_cover/status
+Control,csr,"Reset, escrituras, reenvío y entrada a trap en CSR",Banco de CSR independiente,Inducción,3,DEMOSTRADA,control/evidencias.zip#csr/status
+Control,csr_cover,"Reset, escrituras, reenvío y entrada a trap en CSR",Banco de CSR independiente,Alcanzabilidad,3,ALCANZADA,control/evidencias.zip#csr_cover/status
+Control,ram,Conservación del último byte escrito,"RAM real, byte arbitrario dentro del mapa",Inducción,5,DEMOSTRADA,control/evidencias.zip#ram/status
+Control,ram_cover,Conservación del último byte escrito,"RAM real, byte arbitrario dentro del mapa",Alcanzabilidad,5,ALCANZADA,control/evidencias.zip#ram_cover/status
+Control,pipeline,"Avance, cancelación, dependencias y efectos precisos","Reset inicial, respuestas de memoria libres",Inducción,12,DEMOSTRADA,control/evidencias.zip#pipeline/status
+Control,pipeline_bmc,"Avance, cancelación, dependencias y efectos precisos","Reset inicial, respuestas de memoria libres",BMC,24,VERIFICADA,control/evidencias.zip#pipeline_bmc/status
+Control,pipeline_cover,"Avance, cancelación, dependencias y efectos precisos","Reset inicial, respuestas de memoria libres",Alcanzabilidad,32,ALCANZADA,control/evidencias.zip#pipeline_cover/status
+Control,irq_latency,IRQ registrada en W en hasta cuatro ciclos,"Ejecución activa, sin excepciones competidoras",Inducción,12,DEMOSTRADA,control/evidencias.zip#irq_latency/status
+Control,irq_latency_cover,IRQ registrada en W en hasta cuatro ciclos,"Ejecución activa, sin excepciones competidoras",Alcanzabilidad,32,ALCANZADA,control/evidencias.zip#irq_latency_cover/status
+Control,instruction,Seguimiento de instrucción y efectos en destinos reales,"Reset inicial, instrucción seguida arbitraria, memorias abstractas",Inducción,12,DEMOSTRADA,control/evidencias.zip#instruction/status
+Control,instruction_cover,Seguimiento de instrucción y efectos en destinos reales,"Reset inicial, instrucción seguida arbitraria, memorias abstractas",Alcanzabilidad,20,ALCANZADA,control/evidencias.zip#instruction_cover/status
+Control,csr_instructions,"Operaciones CSR, MRET, FENCE, ECALL y EBREAK","Reset inicial, memorias abstractas, modo M",Inducción,12,DEMOSTRADA,control/evidencias.zip#csr_instructions/status
+Control,csr_instructions_cover,"Operaciones CSR, MRET, FENCE, ECALL y EBREAK","Reset inicial, memorias abstractas, modo M",Alcanzabilidad,16,ALCANZADA,control/evidencias.zip#csr_instructions_cover/status
+Control,rvfi_traps,Metadatos RVFI de excepción e interrupción,"Reset inicial, memorias abstractas",Inducción,12,DEMOSTRADA,control/evidencias.zip#rvfi_traps/status
+Control,rvfi_traps_cover,Metadatos RVFI de excepción e interrupción,"Reset inicial, memorias abstractas",Alcanzabilidad,20,ALCANZADA,control/evidencias.zip#rvfi_traps_cover/status
+Control,rvfi_retire,"Operandos, destino y campos de memoria de RVFI","Reset inicial, memorias abstractas",Inducción,12,DEMOSTRADA,control/evidencias.zip#rvfi_retire/status
+Control,rvfi_retire_cover,"Operandos, destino y campos de memoria de RVFI","Reset inicial, memorias abstractas",Alcanzabilidad,20,ALCANZADA,control/evidencias.zip#rvfi_retire_cover/status
+Control,irq_handler,Primer retiro válido del manejador en hasta tres ciclos desde W,"Ejecución activa, IRQ elegible y manejador válido sin fallos",Inducción,12,DEMOSTRADA,control/evidencias.zip#irq_handler/status
+Control,irq_handler_cover,Primer retiro válido del manejador en hasta tres ciclos desde W,"Ejecución activa, IRQ elegible y manejador válido sin fallos",Alcanzabilidad,20,ALCANZADA,control/evidencias.zip#irq_handler_cover/status
+Control,pipeline_dmem,"Escritura por byte, lectura y extensión de cargas","DMEM real, instrucciones abstractas, reset inicial",Inducción,10,DEMOSTRADA,control/evidencias.zip#pipeline_dmem/status
+Control,pipeline_dmem_cover,"Escritura por byte, lectura y extensión de cargas","DMEM real, instrucciones abstractas, reset inicial",Alcanzabilidad,16,ALCANZADA,control/evidencias.zip#pipeline_dmem_cover/status
+Control,machine_events,"Prioridad de eventos, primer byte inválido, CSR y MMIO","Reset inicial, respuestas de memoria libres, modo M",Inducción,12,DEMOSTRADA,control/evidencias.zip#machine_events/status
+Control,machine_events_cover,"Prioridad de eventos, primer byte inválido, CSR y MMIO","Reset inicial, respuestas de memoria libres, modo M",Alcanzabilidad,24,ALCANZADA,control/evidencias.zip#machine_events_cover/status
+Control,imem,Conservación de palabras y límites de escritura,IMEM real con contenido inicial libre,Inducción,4,DEMOSTRADA,control/evidencias.zip#imem/status
+Control,imem_cover,Conservación de palabras y límites de escritura,IMEM real con contenido inicial libre,Alcanzabilidad,5,ALCANZADA,control/evidencias.zip#imem_cover/status
+Control,pipeline_imem,"Cargador, alineación y transferencia de instrucciones","IMEM real con contenido inicial libre, datos abstractos, reset inicial",Inducción,10,DEMOSTRADA,control/evidencias.zip#pipeline_imem/status
+Control,pipeline_imem_cover,"Cargador, alineación y transferencia de instrucciones","IMEM real con contenido inicial libre, datos abstractos, reset inicial",Alcanzabilidad,16,ALCANZADA,control/evidencias.zip#pipeline_imem_cover/status
+Control negativo,mut_irq,Prioridad incorrecta de interrupciones,Una modificación deliberada en una copia temporal,BMC,2,ERROR DETECTADO,control/evidencias.zip#mut_irq/engine_0/trace.vcd
+Control negativo,mut_stall,Pérdida del bloqueo por dependencia de carga,Una modificación deliberada en una copia temporal,BMC,2,ERROR DETECTADO,control/evidencias.zip#mut_stall/engine_0/trace.vcd
+Control negativo,mut_forward,Prioridad del dato antiguo,Una modificación deliberada en una copia temporal,BMC,2,ERROR DETECTADO,control/evidencias.zip#mut_forward/engine_0/trace.vcd
+Control negativo,mut_flush,Instrucción joven conservada después de un salto,Una modificación deliberada en una copia temporal,BMC,12,ERROR DETECTADO,control/evidencias.zip#mut_flush/engine_0/trace.vcd
+Control negativo,mut_partial_store,Escritura parcial fuera de una región,Una modificación deliberada en una copia temporal,BMC,12,ERROR DETECTADO,control/evidencias.zip#mut_partial_store/engine_0/trace.vcd
+Control negativo,mut_instruction_ram,Escritura RAM de instrucción cancelada,Una modificación deliberada en una copia temporal,BMC,12,ERROR DETECTADO,control/evidencias.zip#mut_instruction_ram/engine_0/trace.vcd
+Control negativo,mut_instruction_csr,Escritura CSR de instrucción cancelada,Una modificación deliberada en una copia temporal,BMC,12,ERROR DETECTADO,control/evidencias.zip#mut_instruction_csr/engine_0/trace.vcd
+Control negativo,mut_rvfi_trap_pc,PC siguiente incorrecto en RVFI durante excepción,Una modificación deliberada en una copia temporal,BMC,12,ERROR DETECTADO,control/evidencias.zip#mut_rvfi_trap_pc/engine_0/trace.vcd
+Control negativo,mut_rvfi_store_byte,Byte de escritura desplazado en RVFI,Una modificación deliberada en una copia temporal,BMC,12,ERROR DETECTADO,control/evidencias.zip#mut_rvfi_store_byte/engine_0/trace.vcd
+Control negativo,mut_rvfi_operand,Operando sin reenvío en RVFI,Una modificación deliberada en una copia temporal,BMC,12,ERROR DETECTADO,control/evidencias.zip#mut_rvfi_operand/engine_0/trace.vcd
+Control negativo,mut_rvfi_illegal_source,Lectura de registro espuria en RVFI,Una modificación deliberada en una copia temporal,BMC,12,ERROR DETECTADO,control/evidencias.zip#mut_rvfi_illegal_source/engine_0/trace.vcd
+Control negativo,mut_mret_restore,MRET pierde la habilitación de IRQ,Una modificación deliberada en una copia temporal,BMC,12,ERROR DETECTADO,control/evidencias.zip#mut_mret_restore/engine_0/trace.vcd
+Control negativo,mut_fault_address,Dirección inicial del acceso usada como mtval,Una modificación deliberada en una copia temporal,BMC,12,ERROR DETECTADO,control/evidencias.zip#mut_fault_address/engine_0/trace.vcd
+Control negativo,mut_irq_csr_bypass,Habilitación global de IRQ sin reenvío CSR,Una modificación deliberada en una copia temporal,BMC,12,ERROR DETECTADO,control/evidencias.zip#mut_irq_csr_bypass/engine_0/trace.vcd
+Control negativo,mut_imem_alias,Escritura fuera del mapa modifica IMEM baja,Una modificación deliberada en una copia temporal,BMC,3,ERROR DETECTADO,control/evidencias.zip#mut_imem_alias/engine_0/trace.vcd
+ISA,causal_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/causal_ch0/status
+ISA,insn_add_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_add_ch0/status
+ISA,insn_add_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_add_ch0_cover/status
+ISA,insn_addi_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_addi_ch0/status
+ISA,insn_addi_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_addi_ch0_cover/status
+ISA,insn_and_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_and_ch0/status
+ISA,insn_and_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_and_ch0_cover/status
+ISA,insn_andi_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_andi_ch0/status
+ISA,insn_andi_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_andi_ch0_cover/status
+ISA,insn_auipc_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_auipc_ch0/status
+ISA,insn_auipc_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_auipc_ch0_cover/status
+ISA,insn_beq_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_beq_ch0/status
+ISA,insn_beq_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_beq_ch0_cover/status
+ISA,insn_bge_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_bge_ch0/status
+ISA,insn_bge_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_bge_ch0_cover/status
+ISA,insn_bgeu_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_bgeu_ch0/status
+ISA,insn_bgeu_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_bgeu_ch0_cover/status
+ISA,insn_blt_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_blt_ch0/status
+ISA,insn_blt_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_blt_ch0_cover/status
+ISA,insn_bltu_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_bltu_ch0/status
+ISA,insn_bltu_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_bltu_ch0_cover/status
+ISA,insn_bne_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_bne_ch0/status
+ISA,insn_bne_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_bne_ch0_cover/status
+ISA,insn_jal_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_jal_ch0/status
+ISA,insn_jal_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_jal_ch0_cover/status
+ISA,insn_jalr_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_jalr_ch0/status
+ISA,insn_jalr_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_jalr_ch0_cover/status
+ISA,insn_lb_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_lb_ch0/status
+ISA,insn_lb_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_lb_ch0_cover/status
+ISA,insn_lbu_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_lbu_ch0/status
+ISA,insn_lbu_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_lbu_ch0_cover/status
+ISA,insn_lh_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_lh_ch0/status
+ISA,insn_lh_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_lh_ch0_cover/status
+ISA,insn_lhu_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_lhu_ch0/status
+ISA,insn_lhu_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_lhu_ch0_cover/status
+ISA,insn_lui_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_lui_ch0/status
+ISA,insn_lui_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_lui_ch0_cover/status
+ISA,insn_lw_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_lw_ch0/status
+ISA,insn_lw_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_lw_ch0_cover/status
+ISA,insn_or_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_or_ch0/status
+ISA,insn_or_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_or_ch0_cover/status
+ISA,insn_ori_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_ori_ch0/status
+ISA,insn_ori_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_ori_ch0_cover/status
+ISA,insn_sb_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_sb_ch0/status
+ISA,insn_sb_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_sb_ch0_cover/status
+ISA,insn_sh_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_sh_ch0/status
+ISA,insn_sh_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_sh_ch0_cover/status
+ISA,insn_sll_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_sll_ch0/status
+ISA,insn_sll_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_sll_ch0_cover/status
+ISA,insn_slli_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_slli_ch0/status
+ISA,insn_slli_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_slli_ch0_cover/status
+ISA,insn_slt_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_slt_ch0/status
+ISA,insn_slt_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_slt_ch0_cover/status
+ISA,insn_slti_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_slti_ch0/status
+ISA,insn_slti_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_slti_ch0_cover/status
+ISA,insn_sltiu_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_sltiu_ch0/status
+ISA,insn_sltiu_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_sltiu_ch0_cover/status
+ISA,insn_sltu_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_sltu_ch0/status
+ISA,insn_sltu_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_sltu_ch0_cover/status
+ISA,insn_sra_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_sra_ch0/status
+ISA,insn_sra_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_sra_ch0_cover/status
+ISA,insn_srai_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_srai_ch0/status
+ISA,insn_srai_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_srai_ch0_cover/status
+ISA,insn_srl_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_srl_ch0/status
+ISA,insn_srl_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_srl_ch0_cover/status
+ISA,insn_srli_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_srli_ch0/status
+ISA,insn_srli_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_srli_ch0_cover/status
+ISA,insn_sub_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_sub_ch0/status
+ISA,insn_sub_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_sub_ch0_cover/status
+ISA,insn_sw_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_sw_ch0/status
+ISA,insn_sw_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_sw_ch0_cover/status
+ISA,insn_xor_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_xor_ch0/status
+ISA,insn_xor_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_xor_ch0_cover/status
+ISA,insn_xori_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/insn_xori_ch0/status
+ISA,insn_xori_ch0_cover,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",Alcanzabilidad,17,ALCANZADA,isa/isa.zip#cores/uis/checks/insn_xori_ch0_cover/status
+ISA,pc_fwd_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/pc_fwd_ch0/status
+ISA,reg_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/reg_ch0/status
+ISA,unique_ch0,Semántica RV32I y consistencia RVFI,"IMEM coherente por dirección, DMEM abstracta, IRQ y cargador inactivos",BMC,17,VERIFICADA,isa/isa.zip#cores/uis/checks/unique_ch0/status
+Simulación diferencial,hazards,48 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,60,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,simple,4 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,8,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,add,428 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,464,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,addi,205 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,223,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,and,448 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,484,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,andi,161 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,179,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,auipc,21 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,31,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,beq,254 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,312,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,bge,272 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,348,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,bgeu,297 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,373,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,blt,254 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,312,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,bltu,279 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,337,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,bne,254 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,316,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,fence,64 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,70,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,jal,18 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,28,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,jalr,78 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,108,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,lb,216 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,236,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,lbu,216 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,236,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,lh,232 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,252,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,lhu,241 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,261,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,lw,246 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,266,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,ld_st,926 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,1076,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,lui,28 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,34,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,ma_data,343 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,403,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,or,451 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,487,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,ori,168 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,186,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,sb,417 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,463,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,sh,470 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,516,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,sw,477 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,523,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,st_ld,446 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,452,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,sll,456 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,492,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,slli,204 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,222,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,slt,422 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,458,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,slti,200 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,218,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,sltiu,200 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,218,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,sltu,422 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,458,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,sra,475 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,511,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,srai,219 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,237,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,srl,469 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,505,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,srli,213 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,231,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,sub,420 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,456,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,xor,450 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,486,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,xori,170 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,188,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_00000001,557 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,746,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_00000002,561 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,754,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_00000003,564 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,759,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_00000004,564 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,755,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_00000005,556 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,762,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_00000006,567 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,760,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_00000007,570 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,757,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_00000008,557 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,763,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_00000009,555 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,750,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_0000000a,567 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,749,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_0000000b,545 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,735,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_0000000c,569 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,758,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_0000000d,556 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,745,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_0000000e,565 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,755,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_0000000f,559 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,757,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,stress_00000010,560 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,752,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,micro_alu_independent,79 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,83,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,micro_alu_raw,79 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,83,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,micro_load_independent,143 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,147,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,micro_load_use,143 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,211,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,micro_branch_not_taken,77 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,81,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,micro_branch_taken,77 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,209,APROBADA,simulacion/resultados_ibex.csv
+Simulación diferencial,micro_jalr_raw,205 retiros comparados,"Mismo programa en XSim, Spike, Ibex 2 y 3 etapas",Comparación por retiro,337,APROBADA,simulacion/resultados_ibex.csv
+Control negativo en XSim,no_flush,Fatal: ASSERT redirect did not flush F/D at E=00000010,Una modificación deliberada del RTL,Simulación,,ERROR DETECTADO,simulacion/trazas.zip#negative/no_flush.log
+Control negativo en XSim,no_load_stall,Fatal: ASSERT load-use decision at E=00000004 D=00000008,Una modificación deliberada del RTL,Simulación,,ERROR DETECTADO,simulacion/trazas.zip#negative/no_load_stall.log
+Control negativo en XSim,old_value_priority,Fatal: ASSERT forwarding rs1 at E=00000010,Una modificación deliberada del RTL,Simulación,,ERROR DETECTADO,simulacion/trazas.zip#negative/old_value_priority.log
+Simulación dirigida,ecall_m,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,27,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,ebreak,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,27,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,encoding_cero,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,27,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,mul_sin_m,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,27,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,beq_desalineado,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,27,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,jal_desalineado,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,27,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,jalr_desalineado,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,30,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,bne_no_tomado,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,27,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,jalr_impar_alineado,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,28,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,ecall_descartado,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,25,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,mret_reanuda,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,51,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,mtvec_reenvio_prioridad,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,29,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,mtvec_desde_lw,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,27,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,shift_reservado,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,27,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,jalr_funct3_ilegal,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,27,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,csr_inexistente,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,27,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,operaciones_csr,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,39,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,trap_tras_escrituras_csr,excepciones,Caso dirigido y monitor RVFI en XSim,Simulación,30,APROBADA,../fase4/monitor_excepciones.csv
+Simulación dirigida,lw_antes_ecall,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,35,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,sw_antes_jal,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,36,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,fetch_fuera_imem,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,37,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,lw_x0_invalido,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,35,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,lw_cruza_fin_ram,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,35,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,sw_cruza_fin_ram,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,35,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,sw_ram_a_mmio,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,38,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,sw_mmio_a_ram,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,38,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,fallo_m_frente_a_irq_y_ecall,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,39,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,ultimo_halfword_valido,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,31,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,lw_sin_wraparound,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,35,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,ecall_frente_a_irq,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,38,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,irq_software,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,49,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,irq_temporizador,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,49,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,irq_externa,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,50,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,irq_simultaneas,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,86,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,irq_externa_enmascarada,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,49,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,irq_mascara_global,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,31,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,irq_mascara_individual,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,31,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,irq_al_habilitar_mie,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,50,APROBADA,../fase4/monitor_memoria_irq.csv
+Simulación dirigida,irq_temporizador_persistente,memoria_irq,Caso dirigido y monitor RVFI en XSim,Simulación,121,APROBADA,../fase4/monitor_memoria_irq.csv
+Elaboración,wrapper_16,Conexión de seis puertos e IRQ en cero,Configuración de dirección indicada,Yosys,,APROBADA,wrapper/resultados_wrapper.json
+Elaboración,wrapper_12,Conexión de seis puertos e IRQ en cero,Configuración de dirección indicada,Yosys,,APROBADA,wrapper/resultados_wrapper.json
+Auditoría,forwarding_prioridad/seleccion_M,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,4,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,forwarding_prioridad/operando_E,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,4,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,forwarding_prioridad/x2,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,9,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,forwarding_prioridad/dato_store,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,9,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,forwarding_prioridad/x0,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,9,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,forwarding_lui/seleccion_M,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,forwarding_lui/dato_reenviado_M,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,forwarding_lui/x1,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,8,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,forwarding_lui/x2,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,8,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,lectura_regfile/operando_D,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,lectura_regfile/operando_E,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,lectura_regfile/x11,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,8,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,lw_aislado/direccion_M,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,lw_aislado/dato_en_M,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,lw_aislado/dato_en_W,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,4,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,lw_aislado/x5,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,5,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,load_use_real/stall,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,load_use_real/PCF_retenido,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,load_use_real/D_retenida,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,load_use_real/stall_liberado,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,load_use_real/x6,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,9,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,load_use_falso/sin_stall,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,load_use_falso/PCF_avanza,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,load_use_falso/x6,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,8,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,predicado_beq/branch_tomado,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,predicado_beq/destino,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,predicado_bne/branch_no_tomado,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,base_branch/destino,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,5,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,branch_signed_overflow/predicado_signed,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,branch_signed_overflow/branch_no_tomado,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,branch_unsigned/predicado_unsigned,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,branch_unsigned/branch_no_tomado,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,flush_jal_store/redirect,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,flush_jal_store/destino,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,flush_jal_store/fetch_redirigido,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,flush_jal_store/store_anulado_al_entrar_E,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,flush_jal_store/store_anulado_en_RAM,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,12,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,flush_jal_store/escritura_F_anulada,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,12,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,flush_jal_store/destino_ejecutado,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,12,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,flush_jal_store/link_x5,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,12,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,flush_jal_registro/escritura_D_anulada,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,10,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,jalr_base_dependiente/base_reenviada_E,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,jalr_base_dependiente/suma_ALU,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,jalr_base_dependiente/destino_usa_reenvio,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,jalr_bit_cero/suma_antes_de_mascara,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,jalr_bit_cero/destino_bit0_limpio,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,ancho_pc/destino_completo,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,ancho_pc/PCF_completo,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,3,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,ancho_pc/instruccion_mas_alla_de_1KiB,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,9,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,carga_byte/extension_signo,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,7,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,store_byte/preserva_tres_bytes,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,7,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,auipc/x5_suma_PC,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,8,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,slt/x5_comparacion,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,9,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,alias_periferico/escritura_en_ventana_IO,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,5,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,alias_periferico/direccion_completa_M,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,6,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,alias_periferico/salida_IO_conservada,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,7,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,reset_ocupado/precondicion_W_x12,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,4,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,reset_ocupado/precondicion_M_store,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,4,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,reset_ocupado/x12_conservado,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,5,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,reset_ocupado/RAM_conservada,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,5,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,carga_ocupada/precondicion_W_x12,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,4,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,carga_ocupada/precondicion_M_store,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,4,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,carga_ocupada/x12_conservado,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,5,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,carga_ocupada/RAM_conservada,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,5,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,loader_y_periferico/primera_palabra,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,loader_y_periferico/segunda_palabra,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,2,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,loader_y_periferico/lectura_periferico,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,19,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Auditoría,loader_y_periferico/salida_periferico,Comprobación dirigida del pipeline,Estímulo del banco histórico,Simulación,19,APROBADA,auditoria.zip#actual/comprobaciones.csv
+Reproducción en XSim,sw_mmio_a_ram/actual,mtval = 00000800,"Memorias reales, caso dirigido",Simulación,,APROBADA,reproduccion/reproduccion.csv
+Reproducción en XSim,sw_mmio_a_ram/mut_fault_address,mtval = 000007ff,"Memorias reales, caso dirigido",Simulación,,ERROR DETECTADO,reproduccion/reproduccion.csv
+Reproducción en XSim,irq_externa/actual,mepc = 00000040,"Memorias reales, caso dirigido",Simulación,,APROBADA,reproduccion/reproduccion.csv
+Reproducción en XSim,irq_externa/mut_irq_csr_bypass,mepc = 00000048,"Memorias reales, caso dirigido",Simulación,,ERROR DETECTADO,reproduccion/reproduccion.csv
+Reproducción en XSim,imem_fuera_mapa/actual,palabra_0 = 11223344,"Memorias reales, caso dirigido",Simulación,,APROBADA,reproduccion/reproduccion.csv
+Reproducción en XSim,imem_fuera_mapa/mut_imem_alias,palabra_0 = 00000080,"Memorias reales, caso dirigido",Simulación,,ERROR DETECTADO,reproduccion/reproduccion.csv

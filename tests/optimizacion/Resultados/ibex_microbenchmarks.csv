@@ -1,0 +1,15 @@
+programa,core,retiros,ciclos,cpi
+micro_alu_independent,ibex2,64,64,1.0
+micro_alu_independent,ibex3,64,64,1.0
+micro_alu_raw,ibex2,64,64,1.0
+micro_alu_raw,ibex3,64,64,1.0
+micro_load_independent,ibex2,128,191,1.492188
+micro_load_independent,ibex3,128,128,1.0
+micro_load_use,ibex2,128,191,1.492188
+micro_load_use,ibex3,128,192,1.5
+micro_branch_not_taken,ibex2,64,64,1.0
+micro_branch_not_taken,ibex3,64,64,1.0
+micro_branch_taken,ibex2,64,128,2.0
+micro_branch_taken,ibex3,64,128,2.0
+micro_jalr_raw,ibex2,192,256,1.333333
+micro_jalr_raw,ibex3,192,256,1.333333

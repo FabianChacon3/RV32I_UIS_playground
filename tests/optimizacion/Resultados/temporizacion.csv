@@ -1,0 +1,4 @@
+core,bits,objetivo_ns,wns_ns,tns_ns,endpoints_setup,whs_ns,endpoints_hold,wns_interno_ns,fmax_global_mhz,fmax_interna_mhz,inicio,fin,redes_ruteadas,no_clock,unconstrained_internal_endpoints,no_input_delay,no_output_delay,evidencia
+monociclo,16,15,-8.073,-1409.526,672,0.076,0,-4.349,43.341,51.682,ins_mem/my_ram1/my_mem_reg_3/CLKBWRCLK,ins_mem/my_ram3/synchronous.collision_reg/D,1221,0,0,0,0,mono_bram/informes.zip
+pipeline,16,15,-1.027,-74.959,213,0.029,0,-1.027,62.395,62.395,instrM_reg[9]/C,imem/my_ram3/synchronous.collision_reg/D,2428,0,0,0,0,pipeline_bram/informes.zip
+Ibex 3 etapas,16,15,-0.665,-34.473,161,-0.04,22,-0.665,63.837,63.837,cpu/dut/u_ibex_core/if_stage_i/g_instr_rdata_nr.instr_rdata_id_o_reg[6]/C,imem_reg_7/ADDRBWRADDR[1],3302,0,0,0,0,ibex3_sistema/informes.zip

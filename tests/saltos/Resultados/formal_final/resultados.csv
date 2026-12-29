@@ -1,0 +1,6 @@
+tarea,modo,profundidad,resultado,esperado
+pipeline_early,prove,12,PASS,PASS
+pipeline_early_cover,cover,24,PASS,PASS
+instruction_early,prove,12,PASS,PASS
+rvfi_retire_early,prove,12,PASS,PASS
+pipeline_imem_early_sync,prove,12,PASS,PASS

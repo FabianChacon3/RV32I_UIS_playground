@@ -49,24 +49,23 @@ module Machine_CSRS(
                                   writeM && addrM == MIE, writeW && addrW == MIE);
     assign globalInterruptE = statusE[3];
     assign enabledInterruptsE = {enableE[11], enableE[7], enableE[3]};
-    wire [31:0] mcauseE = forwarded(mcause, dataM, dataW, writeM && addrM == MCAUSE,
-                                  writeW && addrW == MCAUSE);
-    wire [31:0] mtvalE = forwarded(mtval, dataM, dataW, writeM && addrM == MTVAL,
-                                 writeW && addrW == MTVAL);
     // mtvec implements Direct mode, and mepc is aligned for IALIGN=32.
     assign vectorE = forwarded(mtvec, dataM, dataW, writeM && addrM == MTVEC,
                               writeW && addrW == MTVEC) & 32'hfffffffc;
     assign returnPcE = forwarded(mepc, dataM, dataW, writeM && addrM == MEPC,
                                 writeW && addrW == MEPC) & 32'hfffffffc;
 
+    // The trap values share one read/forwarding port. The remaining CSRs
+    // reuse the values already required by interrupt and redirection logic.
+    wire [31:0] trapDataE = forwarded(addrE == MCAUSE ? mcause : mtval, dataM, dataW,
+                                     writeM && addrM == addrE, writeW && addrW == addrE);
     always @(*) begin
         case (addrE)
             MSTATUS: readE = MSTATUS_MPP | (statusE & 32'h00000088);
             MIE:     readE = interrupt_bits(enabledInterruptsE);
             MTVEC:   readE = vectorE;
             MEPC:    readE = returnPcE;
-            MCAUSE:  readE = mcauseE;
-            MTVAL:   readE = mtvalE;
+            MCAUSE, MTVAL: readE = trapDataE;
             MIP:     readE = interrupt_bits(pendingInterrupts);
             default: readE = 0;
         endcase

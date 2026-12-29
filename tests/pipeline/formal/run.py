@@ -20,6 +20,15 @@ RVFI_WIDTHS = {
     "pc_rdata": 32, "pc_wdata": 32, "mem_addr": 32, "mem_rmask": 4, "mem_wmask": 4,
     "mem_rdata": 32, "mem_wdata": 32,
 }
+MACHINE_MUTATIONS = {
+    "mut_fault_address": ("RV32I_Pipe.v",
+                          "trapValueW <= faultM ? faultAddressM : trapValueM;",
+                          "trapValueW <= faultM ? aluM : trapValueM;"),
+    "mut_irq_csr_bypass": ("Machine_CSRS.v",
+                           "assign globalInterruptE = statusE[3];", "assign globalInterruptE = mie;"),
+    "mut_imem_alias": ("Instruction_memory.v",
+                       "(A < (1 << N)) && (A[1:0] == 2'b00)", "(A[1:0] == 2'b00)"),
+}
 
 
 def observe_writes(source):
@@ -48,6 +57,9 @@ def main():
     outputs.add_argument("--publish", action="store_true", help="Copy verified evidence into Resultados")
     outputs.add_argument("--output", type=Path, help="Copy verified evidence into this local directory")
     parser.add_argument("--only", nargs="+", help="Run named tasks in an isolated directory")
+    parser.add_argument("--branch-fast", type=int, choices=(0,1,2), default=0)
+    parser.add_argument("--fast-imem", action="store_true")
+    parser.add_argument("--fast-dmem", action="store_true")
     args = parser.parse_args()
     build = ROOT.parent / "build" / ("formal_" + uuid4().hex[:12])
     build.mkdir(parents=True)
@@ -62,11 +74,17 @@ def main():
         properties = {"RV32I_Pipe.v": "pipeline_properties.svh", "Machine_CSRS.v": "csr_properties.svh"}.get(source.name)
         if source.name == "RV32I_Pipe.v":
             text = observe_writes(text)
+            text = text.replace(".enabledInterruptsE(enabledInterruptsE)",
+                                ".enabledInterruptsE(enabledInterruptsE)\n`ifdef MACHINE_EVENTS\n"
+                                "        , .formalStatus(committedStatus), .formalEnable(committedEnable),"
+                                " .formalVector(committedVector), .formalEpc(committedEpc),"
+                                " .formalCause(committedCause), .formalTval(committedTval)\n`endif", 1)
             text = text.replace(".RD1(raw1D), .RD2(raw2D)",
                                 ".RD1(raw1D), .RD2(raw2D)\n`ifdef RVFI_RETIRE\n"
                                 "        , .formalAddress(watchedRegister), .formalValue(watchedRegisterValue)\n`endif", 1)
             for monitor in ("instruction_properties.svh", "csr_instruction_properties.svh",
-                            "pipeline_memory_properties.svh"):
+                            "pipeline_memory_properties.svh", "machine_events_properties.svh",
+                            "pipeline_imem_properties.svh"):
                 text = text.replace("endmodule", (ROOT / monitor).read_text() + "\nendmodule", 1)
             # RVFI is observed internally here. The ISA campaign exports the same monitor.
             rvfi = ["`ifdef RVFI_TRAPS"]
@@ -77,6 +95,18 @@ def main():
             text = text.replace("endmodule", "\n".join(rvfi), 1)
         if properties:
             text = text.replace("endmodule", (ROOT / properties).read_text() + "\nendmodule", 1)
+        if source.name == "Machine_CSRS.v":
+            text = text.replace("output [2:0] enabledInterruptsE", "output [2:0] enabledInterruptsE\n"
+                                "`ifdef MACHINE_EVENTS\n"
+                                "    , output [31:0] formalStatus, formalEnable, formalVector,"
+                                " formalEpc, formalCause, formalTval\n`endif", 1)
+            text = text.replace("endmodule", "`ifdef MACHINE_EVENTS\n"
+                                "    assign formalStatus = mstatus;\n"
+                                "    assign formalEnable = interrupt_bits(interruptEnable);\n"
+                                "    assign formalVector = mtvec;\n"
+                                "    assign formalEpc = mepc;\n"
+                                "    assign formalCause = mcause;\n"
+                                "    assign formalTval = mtval;\n`endif\nendmodule", 1)
         if source.name == "regfile.v":
             text = text.replace("RD1, RD2\n", "RD1, RD2\n`ifdef RVFI_RETIRE\n"
                                 "    , input [4:0] formalAddress, output [31:0] formalValue\n`endif\n", 1)
@@ -85,11 +115,47 @@ def main():
         (build / source.name).write_text(text, encoding="utf-8", newline="\n")
     for source in ROOT.glob("*.sv"):
         shutil.copyfile(source, build / source.name)
+    # Compare the optimized ALU to the exact pre-optimization implementation.
+    with ZipFile(REPO / "tests/optimizacion/Resultados/referencia.zip") as reference:
+        for filename in ("alu_top.v", "shifter_top.v"):
+            old = reference.read("core/monociclo/" + filename).decode("utf-8", errors="replace")
+            old = re.sub(r"\b(alu_top|shifter_top)\b", r"\1_reference", old)
+            (build / ("reference_" + filename)).write_text(old, encoding="utf-8", newline="\n")
+    (build / "alu_equiv.sv").write_text("""module alu_equiv(
+    input [31:0] A, B,
+    input [2:0] funct3, ALUControl,
+    input funct7_5
+);
+    wire [31:0] result_new, result_old;
+    wire zero_new, zero_old;
+    alu_top dut(A,B,funct3,funct7_5,ALUControl,result_new,zero_new, , );
+    alu_top_reference reference(A,B,funct3,funct7_5,ALUControl,result_old,zero_old);
+    always @* assert({result_new,zero_new} == {result_old,zero_old});
+endmodule
+""", encoding="utf-8")
     memory_path = REPO / "core/monociclo/Data_memory.v"
     hashes[memory_path.relative_to(REPO).as_posix()] = hashlib.sha256(memory_path.read_bytes()).hexdigest()
     memory = memory_path.read_text()
     memory = memory.replace("endmodule", (ROOT / "memory_properties.svh").read_text() + "\nendmodule", 1)
     (build / "Data_memory.v").write_text(memory, newline="\n")
+    for filename in ("Instruction_memory.v", "My_memory.v"):
+        path = REPO / "core/monociclo" / filename
+        hashes[path.relative_to(REPO).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+        memory = path.read_text(encoding="utf-8")
+        if filename == "Instruction_memory.v":
+            # Any initial contents, followed by writes through the real loader.
+            memory = re.sub(r'\.FILENAME\("program_ram[0-3]\.mem"\)', '.FILENAME("")', memory)
+            for bank in range(4):
+                high, low = 8 * bank + 7, 8 * bank
+                memory = memory.replace(f".RD(instruction[{high}:{low}])",
+                                        f".RD(instruction[{high}:{low}]), .formalAddress(chosenWordAddress), .formalValue(peek{bank})")
+            memory = memory.replace("endmodule", "    wire [7:0] peek0, peek1, peek2, peek3;\n" +
+                                    (ROOT / "imem_properties.svh").read_text() + "\nendmodule", 1)
+        else:
+            memory = memory.replace("output reg [M-1:0] RD", "output reg [M-1:0] RD,\n"
+                                    "    input [N-1:0] formalAddress, output [M-1:0] formalValue", 1)
+            memory = memory.replace("endmodule", "    assign formalValue = my_mem[formalAddress];\nendmodule", 1)
+        (build / filename).write_text(memory, newline="\n")
     files = [s.name for s in sources] + ["memorias.sv", "pipeline_top.sv"]
     tasks = [
         ("irq", "irq_formal", ["Machine_Interrupts.v", "unidades.sv"], "prove", 2),
@@ -100,12 +166,21 @@ def main():
         ("csr_cover", "Machine_CSRS", ["Machine_CSRS.v"], "cover", 3),
         ("ram", "Data_memory", ["Data_memory.v"], "prove", 5),
         ("ram_cover", "Data_memory", ["Data_memory.v"], "cover", 5),
+        ("ram_sync", "Data_memory", ["Data_memory.v"], "prove", 6),
+        ("ram_sync_cover", "Data_memory", ["Data_memory.v"], "cover", 6),
+        ("alu_equiv", "alu_equiv", ["alu_equiv.sv", "alu_top.v", "shifter_top.v", "reference_alu_top.v",
+                                    "reference_shifter_top.v", "mux2_1.v", "mux8_1_32.v",
+                                    "zero_extend_comp.v", "and32.v", "or32.v", "xor32.v"], "prove", 2),
         ("pipeline", "pipeline_formal", files, "prove", 12),
+        ("pipeline_early", "pipeline_formal", files, "prove", 12),
+        ("pipeline_early_cover", "pipeline_formal", files, "cover", 24),
         ("pipeline_bmc", "pipeline_formal", files, "bmc", 24),
         ("pipeline_cover", "pipeline_formal", files, "cover", 32),
         ("irq_latency", "pipeline_formal", files, "prove", 12),
         ("irq_latency_cover", "pipeline_formal", files, "cover", 32),
         ("instruction", "pipeline_formal", files, "prove", 12),
+        ("instruction_early", "pipeline_formal", files, "prove", 12),
+        ("rvfi_retire_early", "pipeline_formal", files, "prove", 12),
         ("instruction_cover", "pipeline_formal", files, "cover", 20),
         ("csr_instructions", "pipeline_formal", files, "prove", 12),
         ("csr_instructions_cover", "pipeline_formal", files, "cover", 16),
@@ -117,6 +192,19 @@ def main():
         ("irq_handler_cover", "pipeline_formal", files, "cover", 20),
         ("pipeline_dmem", "pipeline_formal", files + ["Data_memory.v"], "prove", 10),
         ("pipeline_dmem_cover", "pipeline_formal", files + ["Data_memory.v"], "cover", 16),
+        ("pipeline_dmem_sync", "pipeline_formal", files + ["Data_memory.v"], "prove", 12),
+        ("pipeline_dmem_sync_cover", "pipeline_formal", files + ["Data_memory.v"], "cover", 16),
+        ("machine_events", "pipeline_formal", files, "prove", 12),
+        ("machine_events_cover", "pipeline_formal", files, "cover", 24),
+        ("imem", "Instruction_memory", ["Instruction_memory.v", "My_memory.v"], "prove", 4),
+        ("imem_cover", "Instruction_memory", ["Instruction_memory.v", "My_memory.v"], "cover", 5),
+        ("imem_sync", "Instruction_memory", ["Instruction_memory.v", "My_memory.v"], "prove", 4),
+        ("imem_sync_cover", "Instruction_memory", ["Instruction_memory.v", "My_memory.v"], "cover", 6),
+        ("pipeline_imem", "pipeline_formal", files + ["Instruction_memory.v", "My_memory.v"], "prove", 10),
+        ("pipeline_imem_cover", "pipeline_formal", files + ["Instruction_memory.v", "My_memory.v"], "cover", 16),
+        ("pipeline_imem_sync", "pipeline_formal", files + ["Instruction_memory.v", "My_memory.v"], "prove", 12),
+        ("pipeline_imem_early_sync", "pipeline_formal", files + ["Instruction_memory.v", "My_memory.v"], "prove", 12),
+        ("pipeline_imem_sync_cover", "pipeline_formal", files + ["Instruction_memory.v", "My_memory.v"], "cover", 16),
     ]
     mutations = [
         ("mut_irq", "irq_formal", ["Machine_Interrupts.v", "unidades.sv"], "Machine_Interrupts.v",
@@ -144,13 +232,24 @@ def main():
          "wire rvfi_reads_operands = !rvfi_fetch_fault;"),
         ("mut_mret_restore", "pipeline_formal", files, "RV32I_Pipe.v",
          "1'b1, 3'b0, csrReadE[7], 3'b0", "1'b1, 3'b0, 1'b0, 3'b0"),
+        ("mut_fault_address", "pipeline_formal", files, *MACHINE_MUTATIONS["mut_fault_address"]),
+        ("mut_irq_csr_bypass", "pipeline_formal", files, *MACHINE_MUTATIONS["mut_irq_csr_bypass"]),
+        ("mut_imem_alias", "Instruction_memory", ["Instruction_memory.v", "My_memory.v"],
+         *MACHINE_MUTATIONS["mut_imem_alias"]),
+        ("mut_ram_bank", "Data_memory", ["Data_memory.v"], "Data_memory.v",
+         "wire [31:0] bank_data = (doubled_data << {A[1:0],3'b0}) >> 32;",
+         "wire [31:0] bank_data = WD;"),
+        ("mut_ram_sync_collision", "Data_memory", ["Data_memory.v"], "Data_memory.v",
+         "forward_mask <= bank_we & {wa3 == ra3,wa2 == ra2,wa1 == ra1,wa0 == ra0};",
+         "forward_mask <= 4'b0;"),
     ]
     for name, top, inputs, filename, before, after in mutations:
         source = (build / filename).read_text()
         assert source.count(before) == 1, name
         altered = name + ".v"
         (build / altered).write_text(source.replace(before, after), newline="\n")
-        tasks.append((name, top, [altered if p == filename else p for p in inputs], "bmc", 12 if top == "pipeline_formal" else 2))
+        depth = 12 if top == "pipeline_formal" else 4 if top == "Data_memory" else 3 if name == "mut_imem_alias" else 2
+        tasks.append((name, top, [altered if p == filename else p for p in inputs], "bmc", depth))
     for name, top, inputs, mode, depth in tasks:
         defines = "-D CSR_UNIT" if name.startswith("csr") else ""
         if name.startswith("irq_latency"):
@@ -165,11 +264,24 @@ def main():
             defines = "-D RVFI_TRAPS -D RVFI_RETIRE"
         if name.startswith("irq_handler"):
             defines = "-D RVFI_TRAPS -D IRQ_HANDLER_LATENCY"
-        if name.startswith("pipeline_dmem"):
+        if name.startswith(("ram", "mut_ram", "pipeline_dmem")):
             defines = "-D REAL_DATA_MEMORY"
-        config = (f"[options]\nmode {mode}\ndepth {depth}\ntimeout 90\n"
+        if name.startswith("machine_events") or name in ("mut_fault_address", "mut_irq_csr_bypass"):
+            defines = "-D MACHINE_EVENTS"
+        if name.startswith("pipeline_imem"):
+            defines = "-D REAL_IMEM"
+        timeout = 240 if name == "pipeline_bmc" else 90
+        parameter = ""
+        if "_sync" in name:
+            key = "SYNC_MEM" if top == "pipeline_formal" else "SYNC_READ"
+            parameter = f"chparam -set {key} 1 {top}\n"
+        if "_early" in name:
+            parameter += f"chparam -set EARLY_BRANCH 1 {top}\n"
+        if top == "pipeline_formal":
+            parameter += f"chparam -set BRANCH_FAST {args.branch_fast} -set FAST_IMEM {int(args.fast_imem)} -set FAST_DMEM {int(args.fast_dmem)} {top}\n"
+        config = (f"[options]\nmode {mode}\ndepth {depth}\ntimeout {timeout}\n"
                   f"\n[engines]\nsmtbmc yices\n\n[script]\nread -formal -sv {defines} {' '.join(inputs)}\n"
-                  f"prep -top {top}\n\n[files]\n" + "\n".join(inputs) + "\n")
+                  f"{parameter}prep -top {top}\n\n[files]\n" + "\n".join(inputs) + "\n")
         (build / (name + ".sby")).write_text(config, newline="\n")
     if args.only:
         names = set(args.only)
@@ -189,11 +301,11 @@ def main():
         expected = "FAIL" if name.startswith("mut_") else "PASS"
         rows.append(dict(tarea=name, modo=mode, profundidad=depth, resultado=status, esperado=expected))
         print(f"{name}: {status} (expected {expected})", flush=True)
-    summary = dict(image=IMAGE, sources=hashes, tasks=rows,
+    summary = dict(branch_fast=args.branch_fast, fast_imem=args.fast_imem, fast_dmem=args.fast_dmem, image=IMAGE, sources=hashes, tasks=rows,
                    versions=(build / "versions.txt").read_text(),
                    property_hashes={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                     for p in ROOT.glob("*.svh")},
-                   scope="Control safety with unconstrained abstract read responses. RAM byte coherence is proved separately on the real memory.")
+                   scope="Control safety with abstract memory responses by default. The pipeline_dmem tasks use real data RAM; imem and pipeline_imem use real instruction memory.")
     (build / "resumen.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     with (build / "resultados.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))

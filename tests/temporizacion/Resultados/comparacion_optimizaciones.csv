@@ -1,0 +1,6 @@
+configuracion,branch_fast,fast_imem,fast_dmem,lut,ff,bram,wns_ns,tns_ns,endpoints_setup,whs_ns,endpoints_hold,niveles,frecuencia_mhz,mips,origen,destino
+Base,0,0,0,1514,855,32,-1.027,-74.959,213,0.029,0,28,62.395,51.101,instrM_reg[9]/C,imem/my_ram3/synchronous.collision_reg/D
+Comparación ALU,1,0,0,1500,855,32,-0.338,-1.813,18,0.054,0,24,65.198,53.396,instrW_reg[9]/C,imem/my_ram3/synchronous.collision_reg/D
+Comparador directo,2,0,0,1502,855,32,0.094,0.0,0,0.073,0,18,67.087,54.944,instrM_reg[9]/C,imem/my_ram3/synchronous.collision_reg/D
+Directo + IMEM,2,1,0,1504,855,32,0.157,0.0,0,0.058,0,14,67.372,55.177,instrW_reg[11]/C,imem/my_ram1/my_mem_reg_0/ADDRBWRADDR[1]
+Directo + IMEM + DMEM,2,1,1,1506,855,32,0.832,0.0,0,0.056,0,14,70.582,57.806,instrM_reg[11]/C,imem/my_ram0/my_mem_reg_2/ADDRBWRADDR[3]

@@ -18,6 +18,10 @@ tests/
   riscv/           Pruebas RV32I, resultados y capturas
   spike/           Comparación diferencial del monociclo
   pipeline/        Regresión del pipeline, pruebas de riesgos y CPI
+  caracterizacion/ Comparación de CPI, recursos y temporización de ambos cores
+  optimizacion/    Optimización de memoria, ALU, CSR y comparación con Ibex
+  saltos/          Evaluación de resolución anticipada de saltos
+  temporizacion/   Auditoría de rutas críticas y prioridades de optimización
 ```
 
 | Diseño | Auditoría de la entrega | Corrección y pruebas | RTL vigente |
@@ -77,7 +81,25 @@ La campaña de memoria e interrupciones verifica 12 escenarios de acceso y arbit
 
 El [plan de verificación formal](docs/PLAN_VERIFICACION_FORMAL.md) propone comprobar el retiro preciso, los riesgos del pipeline y la respuesta a interrupciones con propiedades y contraejemplos reproducibles.
 
-La verificación formal comprobó el seguimiento de una instrucción hasta que termina o se descarta, el control de las escrituras y la respuesta a interrupciones. Pasaron también 41 comprobaciones de instrucciones y consistencia del retiro con una ventana de 16 ciclos y palabras de instrucción fijas por dirección. [Estado por fase y resultados](tests/pipeline/formal/REPORTE.md)
+La verificación formal comprobó el seguimiento de una instrucción hasta que termina o se descarta, el control de las escrituras y la respuesta a interrupciones. Pasaron 41 comprobaciones de instrucciones y consistencia del retiro en el ciclo 16 con palabras de instrucción fijas por dirección. Se demostró la integridad de las memorias reales y la prioridad entre excepciones e interrupciones para el mapa y el modo M actuales. La fase de cierre repitió las pruebas, reprodujo los errores deliberados en XSim y consolidó los resultados. [Estado por fase y resultados](tests/pipeline/formal/REPORTE.md) · [Matriz de cierre](tests/pipeline/formal/Resultados/fase5/matriz_cierre.csv)
+
+## Caracterización de ambos cores
+
+La comparación directa ejecutó 66 programas comunes con las memorias reales de 64 KiB por espacio. Los tres tops coincidieron con las trazas de Spike, con 22.057 instrucciones retiradas por top. El CPI agregado es 1,000 en el monociclo y 1,221 en el pipeline. La síntesis aislada cuantifica el costo de la lógica, y las implementaciones con memoria reducida permiten estudiar las rutas críticas del RTL integrado. [Reporte y evidencias](tests/caracterizacion/REPORTE.md)
+
+## Optimización de recursos
+
+La memoria de datos se reorganizó en cuatro bancos independientes y se añadió un modo de lectura síncrona para BRAM. El pipeline de 1 KiB redujo su utilización de 46.283 a 1.620 LUT con memoria asíncrona. Con 64 KiB de IMEM y 64 KiB de DMEM en BRAM, completó el ruteo con 1.514 LUT y 32 bloques RAMB36. El monociclo permite seleccionar una variante BRAM con un ciclo adicional por carga. Se redujo también la lógica de ALU y CSR.
+
+La regresión de los 66 programas, las pruebas dirigidas, las 57 tareas formales y las 78 comprobaciones ISA acotadas se repitieron sobre las configuraciones optimizadas. Ibex de dos y tres etapas se sintetizó con el banco de registros FPGA y se ejecutó con los mismos ELF. [Diagnóstico, correcciones y comparación](tests/optimizacion/REPORTE.md)
+
+## Resolución anticipada de saltos
+
+La variante opcional del pipeline reduce de 3 a 2 el CPI del microbenchmark de branches tomados. Pasó las comparaciones de retiro con Spike y las pruebas dirigidas y formales de control. [Diagnóstico, resultados y comparación de recursos](tests/saltos/REPORTE.md).
+
+## Auditoría de temporización
+
+El pipeline incorpora un comparador de saltos en E, la detección de colisión de IMEM específica del cargador y la ruta directa de suma para direcciones de lectura de DMEM. Con BRAM, esta configuración completa el ruteo a 15 ns con 1.506 LUT, WNS de +0,832 ns y WHS de +0,056 ns. La frecuencia interna estimada es 70,58 MHz. Las pruebas diferenciales de 66 programas con ambas memorias, los 39 escenarios dirigidos y las 78 comprobaciones ISA acotadas aprobaron. [Auditoría, optimización y evidencias](tests/temporizacion/REPORTE.md).
 
 ## Reproducir
 
@@ -92,4 +114,4 @@ python .\tests\riscv\run.py
 
 El submódulo conserva la versión de riscv-tests usada para los ELF. `build/` se regenera en cada ejecución y queda excluido de Git.
 
-Las pruebas funcionales se ejecutan en simulación RTL. La medición de área del pipeline usa síntesis fuera de contexto, antes del emplazamiento, el ruteo y la validación en FPGA.
+Las pruebas funcionales se ejecutan en simulación RTL. La medición de área aislada usa síntesis fuera de contexto. La comparación física usa emplazamiento y ruteo con memorias reducidas y conserva los resultados de análisis temporal y los diagnósticos de utilización. La validación en una FPGA física permanece pendiente.

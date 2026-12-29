@@ -81,6 +81,24 @@
                 end
                 assert(validW == $past(validM && !faultM));
             end
+            if (active && validE && branchE && !decodeTrapE && !fetchFaultE)
+                assert(branchTakenE == !zeroE);
+            if (WE_mem && pcF < MEMORY_BYTES && pcF[1:0] == 0)
+                assert((Reset && pcF == 0) == (pcF[MEM_ADDR_BITS-1:2] == fetchAddress[MEM_ADDR_BITS-1:2]));
+            if (FAST_DMEM && active && validE && (resultSrcE == 1 || memWriteE) && !decodeTrapE && !fetchFaultE)
+                assert(dataReadAddressE == aluE);
+            if (EARLY_BRANCH) begin
+                if (active && validE && earlyE && !trapE && !faultM)
+                    assert(takenE && pcF == targetE);
+                if ($past(earlyRedirectD)) begin
+                    assert(validE && !validD && earlyE);
+                    assert(pcF == $past(earlyTargetD));
+                end
+                cover(earlyRedirectD && branchD);
+                cover(earlyRedirectD && opD == 7'h6f);
+                cover(active && validE && earlyE && trapE);
+                cover(active && validE && earlyE && faultM);
+            end
             if (active && faultM) assert(!storeEnable && !redirect && !trapE);
             if (active && validM && (memWriteM || resultSrcM == 1)) begin
                 assert(faultM == !f_span);

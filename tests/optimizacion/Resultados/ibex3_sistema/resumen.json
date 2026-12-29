@@ -1,0 +1,16 @@
+{
+  "result": "PASS",
+  "returncode": null,
+  "missing_reports": [],
+  "part": "xc7a35tcpg236-1",
+  "period_ns": 15,
+  "bits": 16,
+  "source_sha256": {
+    "ibex_fpga_native.v": "dfcb1509a262279e9282bc5a7e51b4f400a3083bdb9600c02250dc4f16fe9928",
+    "ibex_register_file_fpga.sv": "ac900763f8ae456b932b6f62072e9c8023735c0f5a7d5d1da013211b4c3b1570",
+    "ibex_system.v": "ebc605030c06e0c2f97511d9ba86b05807dbe4b3ecf1e2b1309ca970ff4cc47b",
+    "tb_ibex_system.sv": "2b7a7ce61e7d7c3e534ad6e929b156183fb35cdd2b0b50ef72845ab82edb3ac1"
+  },
+  "tcl_sha256": "c33a622c3f660a61b95cf292a6e040486e4d79635affc9aa14d90a1e3a39b472",
+  "archive_sha256": "72d86530e1bc1a14240905696998d6ac0630d52f255aaf2fef7ead5b6e582e1d"
+}

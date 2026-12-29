@@ -24,7 +24,12 @@ module tb_ibex_config #(parameter bit WB = 0) (
     logic [4:0] rd;
     logic [3:0] rmask, wmask;
 
-    ibex_top #(.WritebackStage(WB), .BranchTargetALU(1'b1), .RV32M(RV32MNone)) dut (
+`ifdef IBEX_FPGA_RF
+    localparam regfile_e RF = RegFileFPGA;
+`else
+    localparam regfile_e RF = RegFileFF;
+`endif
+    ibex_top #(.WritebackStage(WB), .BranchTargetALU(1'b1), .RV32M(RV32MNone), .RegFile(RF)) dut (
         .clk_i(clk), .rst_ni(rst_n), .test_en_i(1'b0), .ram_cfg_i('0),
         .hart_id_i('0), .boot_addr_i(32'he000), .fetch_enable_i(IbexMuBiOn),
         .instr_req_o(instr_req), .instr_gnt_i(instr_req), .instr_rvalid_i(instr_rvalid),

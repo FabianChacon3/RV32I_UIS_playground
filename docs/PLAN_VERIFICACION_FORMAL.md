@@ -1,6 +1,6 @@
 # Plan de verificación formal del pipeline RV32I
 
-**Estado actual.** Las fases 1 y 2 están completas para el diseño actual. La fase 3 comprobó los campos enumerados de RVFI y amplió a 16 ciclos la campaña de instrucciones. El informe describe las pruebas de memoria e interrupciones, sus resultados y los supuestos que limitan cada conclusión. [Estado y resultados por fase](../tests/pipeline/formal/REPORTE.md)
+**Estado actual.** Las cinco fases están completas para el alcance comprobado del diseño actual. Las fases 1 y 2 verificaron las unidades y el control del pipeline. La fase 3 comprobó los campos enumerados de RVFI y amplió a 16 ciclos la campaña de instrucciones. La fase 4 demostró la integridad de las memorias reales y la prioridad de excepciones e interrupciones. La fase 5 repitió las campañas, reprodujo en XSim los errores deliberados y validó las evidencias en la matriz de cierre. [Estado y resultados por fase](../tests/pipeline/formal/REPORTE.md) · [Matriz de cierre](../tests/pipeline/formal/Resultados/fase5/matriz_cierre.csv)
 
 ## Alcance y línea base
 

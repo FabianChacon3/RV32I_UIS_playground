@@ -1,0 +1,7 @@
+core,bits,modo,resultado,codigo,informes_ausentes
+monociclo,10,integrated,FAIL,TIMEOUT,utilization_synth.rpt; hierarchy_synth.rpt; timing_synth.rpt; route.rpt; utilization_route.rpt; hierarchy_route.rpt; timing_route.rpt; critical_route.rpt; reg_to_reg.rpt; timing.csv; drc.rpt
+monociclo,8,integrated,PASS,0,
+monociclo,16,isolated,PASS,0,
+pipeline,10,integrated,FAIL,1,route.rpt; utilization_route.rpt; hierarchy_route.rpt; timing_route.rpt; critical_route.rpt; reg_to_reg.rpt; timing.csv; drc.rpt
+pipeline,8,integrated,PASS,0,
+pipeline,16,isolated,PASS,0,

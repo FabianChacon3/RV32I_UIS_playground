@@ -17,7 +17,9 @@ cd /tmp/model/default-verilator
 # DV DPI libraries from the dependency graph are unused by this SV-only bench.
 sed -e '/^--Mdir /d' -e '/^--lint-only$/d' -e '/^--exe$/d' -e '/\.[cC]c\?\(pp\)\?$/d' \
   uis_rv32i_pipeline_compare_0.1.vc >sources.vc
-verilator --binary --timing --assert -j 2 -Wno-fatal -f sources.vc \
+extra_flags=()
+if [[ -f /out/fpga_register_file ]]; then extra_flags+=("-DIBEX_FPGA_RF"); fi
+verilator --binary --timing --assert -j 2 -Wno-fatal "${extra_flags[@]}" -f sources.vc \
   --top-module tb_ibex --Mdir obj_dir -o simulate
 binary=$PWD/obj_dir/simulate
 

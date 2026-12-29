@@ -1,0 +1,10 @@
+[
+  {
+    "memory_address_bits": 16,
+    "status": "PASS"
+  },
+  {
+    "memory_address_bits": 12,
+    "status": "PASS"
+  }
+]

@@ -1,0 +1,29 @@
+programa,core,cpi,fmax_interna_mhz,mips_estimadas
+micro_alu_independent,monociclo,1.0,51.682,51.682
+micro_alu_independent,pipeline,1.0,62.395,62.395
+micro_alu_independent,Ibex 2 etapas,1.0,,
+micro_alu_independent,Ibex 3 etapas,1.0,63.837,63.837
+micro_alu_raw,monociclo,1.0,51.682,51.682
+micro_alu_raw,pipeline,1.0,62.395,62.395
+micro_alu_raw,Ibex 2 etapas,1.0,,
+micro_alu_raw,Ibex 3 etapas,1.0,63.837,63.837
+micro_load_independent,monociclo,1.492188,51.682,34.635
+micro_load_independent,pipeline,1.0,62.395,62.395
+micro_load_independent,Ibex 2 etapas,1.492188,,
+micro_load_independent,Ibex 3 etapas,1.0,63.837,63.837
+micro_load_use,monociclo,1.492188,51.682,34.635
+micro_load_use,pipeline,1.5,62.395,41.597
+micro_load_use,Ibex 2 etapas,1.492188,,
+micro_load_use,Ibex 3 etapas,1.5,63.837,42.558
+micro_branch_not_taken,monociclo,1.0,51.682,51.682
+micro_branch_not_taken,pipeline,1.0,62.395,62.395
+micro_branch_not_taken,Ibex 2 etapas,1.0,,
+micro_branch_not_taken,Ibex 3 etapas,1.0,63.837,63.837
+micro_branch_taken,monociclo,1.0,51.682,51.682
+micro_branch_taken,pipeline,3.0,62.395,20.798
+micro_branch_taken,Ibex 2 etapas,2.0,,
+micro_branch_taken,Ibex 3 etapas,2.0,63.837,31.919
+micro_jalr_raw,monociclo,1.0,51.682,51.682
+micro_jalr_raw,pipeline,1.666667,62.395,37.437
+micro_jalr_raw,Ibex 2 etapas,1.333333,,
+micro_jalr_raw,Ibex 3 etapas,1.333333,63.837,47.878

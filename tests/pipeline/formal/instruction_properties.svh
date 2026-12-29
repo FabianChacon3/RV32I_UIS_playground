@@ -9,7 +9,7 @@
     reg [3:0] elapsed = 0;
 
     wire flushDecode = faultM || trapE || redirect;
-    wire acceptFetch = active && !flushDecode && !stall;
+    wire acceptFetch = active && !flushDecode && !stall && !earlyRedirectD;
     wire selectFetch = acceptFetch && chooseInstruction && !chosen;
     wire [6:0] selectedOpcode = chosenWord[6:0];
     wire selectedCsr = selectedOpcode == 7'h73 && chosenWord[13:12] != 0;

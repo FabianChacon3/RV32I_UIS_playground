@@ -1,6 +1,7 @@
 `timescale 1ns / 1ps
 
-module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16)(
+module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16, parameter SYNC_MEM = 0, parameter EARLY_BRANCH = 0,
+    parameter BRANCH_FAST = 2, parameter FAST_IMEM = 1, parameter FAST_DMEM = 1)(
     input clk, WE_mem,
     input [31:0] WD_mem,
     input Reset,
@@ -9,15 +10,16 @@ module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16)(
     output reg [6:0] READINGP1
 );
     localparam [32:0] MEMORY_BYTES = 33'd1 << MEM_ADDR_BITS;
-    // Internal trap codes retain synchronous causes, reserve 12–14 for IRQs,
+    // Internal trap codes retain synchronous causes, reserve 12-14 for IRQs,
     // and use 8 for an empty entry. The core only supports M-mode ECALL.
     localparam [3:0] NO_TRAP = 4'd8;
     reg [31:0] pcF, pcD, instrD;
     reg validD, fetchFaultD;
-    wire [31:0] instrF;
+    wire [31:0] instrF, fetchAddress;
     wire active = !Reset && !WE_mem;
-    Instruction_memory #(.N(MEM_ADDR_BITS)) imem(
-        .clk(clk), .WE(WE_mem), .A(pcF), .WD(WD_mem), .RD(instrF)
+    Instruction_memory #(.N(MEM_ADDR_BITS), .SYNC_READ(SYNC_MEM), .LOADER_COLLISION(FAST_IMEM)) imem(
+        .clk(clk), .WE(WE_mem), .A(pcF), .WD(WD_mem), .RD(instrF), .RA(SYNC_MEM ? fetchAddress : 32'b0),
+        .LOADER_HIT(Reset && pcF == 0)
     );
 
     wire [6:0] opD = instrD[6:0];
@@ -43,6 +45,7 @@ module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16)(
     );
     ImmExt immediate(.instr(instrD[31:7]), .instr_4(instrD[4]), .ImmSrc(immSrcD), .imm_ext(immediateD));
 
+    reg earlyE;
     reg validE, regWriteE, memWriteE, branchE, jumpE, aluSrcE;
     reg decodeTrapE, fetchFaultE, csrAccessE, mretE;
     reg [3:0] decodeCauseE;
@@ -126,15 +129,33 @@ module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16)(
         .request(irqRequestE), .causeHigh(irqCauseHighE)
     );
     wire [31:0] aluE;
-    wire zeroE;
+    wire zeroE, compareE;
+    wire [31:0] sumE;
     alu_top alu(
         .A(srcA), .B(srcB), .funct3(instrE[14:12]), .funct7_5(instrE[30]),
-        .ALUControl(aluControlE), .Result(aluE), .Zero(zeroE)
+        .ALUControl(aluControlE), .Result(aluE), .Zero(zeroE), .Compare(compareE), .AddressSum(sumE)
     );
     wire [31:0] pcPlus4E = pcE + 32'd4;
     wire [31:0] relativeE = pcE + immediateE;
     wire jalrE = instrE[6:0] == 7'h67;
-    wire transferE = jumpE || (branchE && !zeroE) || mretE;
+    function branch_condition;
+        input [31:0] a, b;
+        input [2:0] funct3;
+        begin
+            case (funct3)
+                3'b000: branch_condition = a == b;
+                3'b001: branch_condition = a != b;
+                3'b100: branch_condition = $signed(a) < $signed(b);
+                3'b101: branch_condition = $signed(a) >= $signed(b);
+                3'b110: branch_condition = a < b;
+                3'b111: branch_condition = a >= b;
+                default: branch_condition = 0;
+            endcase
+        end
+    endfunction
+    wire branchTakenE = BRANCH_FAST == 2 ? branch_condition(srcA, srcBreg, funct3E) :
+                        BRANCH_FAST == 1 ? compareE : !zeroE;
+    wire transferE = jumpE || (branchE && branchTakenE) || mretE;
     wire [31:0] targetE = mretE ? returnPcE : jalrE ? (aluE & 32'hfffffffe) : relativeE;
     wire faultM;
     wire exceptionE = fetchFaultE || decodeTrapE || (transferE && targetE[1:0] != 0);
@@ -145,8 +166,23 @@ module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16)(
     wire [3:0] trapCodeE = !trapE ? NO_TRAP : interruptE ? {2'b11, irqCauseHighE} : exceptionCauseE;
     wire [31:0] trapValueE = interruptE ? 32'b0 : fetchFaultE ? pcE : !decodeTrapE ? targetE :
                              decodeCauseE == 4'd2 ? instrE : decodeCauseE == 4'd3 ? pcE : 32'b0;
-    wire redirect = validE && transferE && !trapE && !faultM;
-    wire [31:0] nextPcE = redirect ? targetE : pcPlus4E;
+    wire takenE = validE && transferE && !trapE && !faultM;
+    wire redirect = takenE && !(EARLY_BRANCH && earlyE);
+    wire [31:0] nextPcE = takenE ? targetE : pcPlus4E;
+
+    // Only resolve branches whose operands are already available in decode.
+    wire busy1D = rs1D != 0 && ((validE && regWriteE && rdE == rs1D) ||
+                                (validM && regWriteM && rdM == rs1D));
+    wire busy2D = rs2D != 0 && ((validE && regWriteE && rdE == rs2D) ||
+                                (validM && regWriteM && rdM == rs2D));
+    wire [31:0] value1D = writeback && rs1D == rdW ? resultW : raw1D;
+    wire [31:0] value2D = writeback && rs2D == rdW ? resultW : raw2D;
+    wire conditionD = branch_condition(value1D, value2D, instrD[14:12]);
+    wire [31:0] earlyTargetD = pcD + immediateD;
+    wire earlyRedirectD = EARLY_BRANCH && active && validD && !stall &&
+                          !redirect && !trapE && !faultM && !decodeTrapD && !fetchFaultD &&
+                          earlyTargetD[1:0] == 0 &&
+                          (opD == 7'h6f || (branchD && !busy1D && !busy2D && conditionD));
     wire [31:0] directE = resultSrcE == 2'b10 ? pcPlus4E :
                           instrE[6:0] == 7'h17 ? relativeE : immediateE;
 
@@ -163,12 +199,19 @@ module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16)(
     wire storeEnable = active && validM && memWriteM && !faultM;
     wire [31:0] ramDataM;
     wire [31:0] loadDataM = ioM ? {28'b0, INPUTSP1} : ramDataM;
-    Data_memory #(.N(MEM_ADDR_BITS)) dmem(
+    wire [31:0] dataReadAddressE = FAST_DMEM ? sumE : aluE;
+    Data_memory #(.N(MEM_ADDR_BITS), .SYNC_READ(SYNC_MEM)) dmem(
         .clk(clk), .WE(storeEnable && !ioM), .A(aluM), .WD(storeM),
-        .RD(ramDataM), .funct3(instrM[14:12])
+        .RD(ramDataM), .funct3(instrM[14:12]), .RA(SYNC_MEM ? dataReadAddressE : 32'b0), .RFUNCT3(SYNC_MEM ? instrE[14:12] : 3'b0)
     );
     always @(posedge clk)
         if (storeEnable && ioM) READINGP1 <= storeM[6:0];
+
+    // A synchronous IMEM samples the next fetch address at the same edge
+    // that updates pcF. Stall, redirect and trap priority match the PC update.
+    assign fetchAddress = Reset ? 32'b0 : WE_mem ? pcF + 32'd4 :
+                               faultM || trapE ? trapVectorE : redirect ? targetE :
+                               earlyRedirectD ? earlyTargetD : stall ? pcF : pcF + 32'd4;
 
     // M is older than E. A fault there cancels E and sends only M's trap metadata to W.
     always @(posedge clk) begin
@@ -176,6 +219,7 @@ module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16)(
             pcF <= 0;
             validD <= 0;
             validE <= 0;
+            earlyE <= 0;
             validM <= 0;
             validW <= 0;
             trapCodeM <= NO_TRAP;
@@ -184,6 +228,7 @@ module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16)(
             pcF <= pcF + 32'd4;
             validD <= 0;
             validE <= 0;
+            earlyE <= 0;
             validM <= 0;
             validW <= 0;
             trapCodeM <= NO_TRAP;
@@ -195,6 +240,9 @@ module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16)(
             end else if (redirect) begin
                 pcF <= targetE;
                 validD <= 0;
+            end else if (earlyRedirectD) begin
+                pcF <= earlyTargetD;
+                validD <= 0;
             end else if (!stall) begin
                 pcF <= pcF + 32'd4;
                 validD <= 1;
@@ -204,6 +252,7 @@ module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16)(
             end
 
             validE <= validD && !stall && !redirect && !trapE && !faultM;
+            earlyE <= earlyRedirectD;
             pcE <= pcD;
             instrE <= instrD;
             operand1E <= writeback && rs1D == rdW ? resultW : raw1D;
@@ -258,14 +307,16 @@ module RV32I_Pipe_IRQ #(parameter MEM_ADDR_BITS = 16)(
 endmodule
 
 // Preserve the original pinout for systems that do not connect interrupt sources.
-module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16)(
+module RV32I_Pipe #(parameter MEM_ADDR_BITS = 16, parameter SYNC_MEM = 0, parameter EARLY_BRANCH = 0,
+    parameter BRANCH_FAST = 2, parameter FAST_IMEM = 1, parameter FAST_DMEM = 1)(
     input clk, WE_mem,
     input [31:0] WD_mem,
     input Reset,
     input [3:0] INPUTSP1,
     output [6:0] READINGP1
 );
-    RV32I_Pipe_IRQ #(.MEM_ADDR_BITS(MEM_ADDR_BITS)) core(
+    RV32I_Pipe_IRQ #(.MEM_ADDR_BITS(MEM_ADDR_BITS), .SYNC_MEM(SYNC_MEM), .EARLY_BRANCH(EARLY_BRANCH),
+        .BRANCH_FAST(BRANCH_FAST), .FAST_IMEM(FAST_IMEM), .FAST_DMEM(FAST_DMEM)) core(
         .clk(clk), .WE_mem(WE_mem), .WD_mem(WD_mem), .Reset(Reset), .INPUTSP1(INPUTSP1),
         .irqSoftware(1'b0), .irqTimer(1'b0), .irqExternal(1'b0), .READINGP1(READINGP1)
     );

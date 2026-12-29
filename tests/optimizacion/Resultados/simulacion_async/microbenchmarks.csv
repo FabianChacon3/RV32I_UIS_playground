@@ -1,0 +1,8 @@
+programa,retiros,ciclos_monociclo,ciclos_pipeline,cpi_monociclo,cpi_pipeline,burbujas_carga,redirecciones
+micro_alu_independent,64,64,64,1.0,1.0,0,0
+micro_alu_raw,64,64,64,1.0,1.0,0,0
+micro_load_independent,128,128,128,1.0,1.0,0,0
+micro_load_use,128,128,192,1.0,1.5,63,0
+micro_branch_not_taken,64,64,64,1.0,1.0,0,0
+micro_branch_taken,64,64,192,1.0,3.0,0,63
+micro_jalr_raw,192,192,320,1.0,1.666667,0,64

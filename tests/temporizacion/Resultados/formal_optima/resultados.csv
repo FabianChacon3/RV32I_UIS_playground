@@ -1,0 +1,9 @@
+tarea,modo,profundidad,resultado,esperado
+alu_equiv,prove,2,PASS,PASS
+pipeline,prove,12,PASS,PASS
+pipeline_early,prove,12,PASS,PASS
+instruction,prove,12,PASS,PASS
+rvfi_retire,prove,12,PASS,PASS
+pipeline_dmem_sync,prove,12,PASS,PASS
+machine_events,prove,12,PASS,PASS
+pipeline_imem_sync,prove,12,PASS,PASS

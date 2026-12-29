@@ -18,11 +18,11 @@ RTL = ROOT.parents[1] / "core/monociclo"
 PIN = "61d7d4863db26c864aeeb84c8381b614b762085e"
 
 
-def command(args, logfile, cwd=RUN, timeout=180):
+def command(args, logfile, cwd=None, timeout=180):
     with logfile.open("w", encoding="utf-8") as stream:
         stream.write(subprocess.list2cmdline([str(a) for a in args]) + "\n")
         stream.flush()
-        result = subprocess.run([str(a) for a in args], cwd=cwd, stdout=stream,
+        result = subprocess.run([str(a) for a in args], cwd=cwd or RUN, stdout=stream,
                                 stderr=subprocess.STDOUT, timeout=timeout)
     if result.returncode:
         raise RuntimeError(f"Command failed ({result.returncode}): {logfile}\n"
@@ -36,13 +36,18 @@ def git(*args):
 
 
 def main():
+    global BUILD, RUN
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trace", action="store_true", help="Export architectural traces for Spike comparison")
+    parser.add_argument("--output", type=Path, help="Use separate build/ and Resultados/ directories under this path")
     parser.add_argument("--toolchain", type=Path,
                         default=Path(r"C:\Xilinx\Vitis\2024.2\gnu\riscv\nt\riscv64-unknown-elf\bin"))
     args = parser.parse_args()
-    BUILD.mkdir(exist_ok=True)
-    RUN.mkdir(exist_ok=True)
+    if args.output:
+        BUILD = args.output.resolve() / "build"
+        RUN = args.output.resolve() / "Resultados"
+    BUILD.mkdir(parents=True, exist_ok=True)
+    RUN.mkdir(parents=True, exist_ok=True)
     if not REPO.is_dir():
         raise RuntimeError("Missing vendor/riscv-tests; clone the pinned upstream repository first.")
     commit = git("rev-parse", "HEAD")
@@ -136,8 +141,8 @@ def main():
         "directed_checks": 418,
         "loading_reset_map_checks": 27,
         "testbench_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in ROOT.glob("tb_*.sv")},
-        "trace_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-                         for p in RUN.glob("*.csv") if args.trace and p.name != "resultados.csv"},
+        "trace_sha256": {f"{top}_{name}.csv": hashlib.sha256((RUN / f"{top}_{name}.csv").read_bytes()).hexdigest()
+                         for top in ("core", "loader") for name in names if args.trace},
         "rtl_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
         "environment_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / "env").iterdir()},
         "elf_sha256": {n: hashlib.sha256((BUILD / f"{n}.elf").read_bytes()).hexdigest() for n in names},

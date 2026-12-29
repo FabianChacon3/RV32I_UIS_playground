@@ -1,0 +1,6 @@
+tarea,modo,profundidad,resultado,esperado
+imem,prove,4,PASS,PASS
+imem_cover,cover,5,PASS,PASS
+pipeline_imem,prove,10,PASS,PASS
+pipeline_imem_cover,cover,16,PASS,PASS
+mut_imem_alias,bmc,3,FAIL,FAIL

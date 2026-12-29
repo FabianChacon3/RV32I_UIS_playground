@@ -1,11 +1,40 @@
 `timescale 1ns / 1ps
 
 module tb_memoria_irq;
+`ifdef OPT_SYNC_MEMORY
+    localparam OPT_SYNC = 1;
+`else
+    localparam OPT_SYNC = 0;
+`endif
+
     localparam WORDS = 16384, CYCLE_LIMIT = 160;
     reg clk = 0, reset = 1;
     reg [2:0] pending = 0;
     wire [6:0] pins;
-    RV32I_Pipe_IRQ dut(
+`ifdef OPT_EARLY_BRANCH
+    localparam OPT_EARLY = 1;
+`else
+    localparam OPT_EARLY = 0;
+`endif
+`ifdef OPT_BRANCH_DIRECT
+    localparam OPT_BRANCH = 2;
+`elsif OPT_BRANCH_SHARED
+    localparam OPT_BRANCH = 1;
+`else
+    localparam OPT_BRANCH = 0;
+`endif
+`ifdef OPT_FAST_IMEM
+    localparam OPT_IMEM = 1;
+`else
+    localparam OPT_IMEM = 0;
+`endif
+`ifdef OPT_FAST_DMEM
+    localparam OPT_DMEM = 1;
+`else
+    localparam OPT_DMEM = 0;
+`endif
+    RV32I_Pipe_IRQ #(.SYNC_MEM(OPT_SYNC), .EARLY_BRANCH(OPT_EARLY),
+        .BRANCH_FAST(OPT_BRANCH), .FAST_IMEM(OPT_IMEM), .FAST_DMEM(OPT_DMEM)) dut(
         .clk(clk), .WE_mem(1'b0), .WD_mem(32'b0), .Reset(reset), .INPUTSP1(4'ha),
         .irqSoftware(pending[0]), .irqTimer(pending[1]), .irqExternal(pending[2]), .READINGP1(pins)
     );
@@ -45,7 +74,7 @@ module tb_memoria_irq;
                 dut.imem.my_ram1.my_mem[i] = image[i][15:8];
                 dut.imem.my_ram2.my_mem[i] = image[i][23:16];
                 dut.imem.my_ram3.my_mem[i] = image[i][31:24];
-                dut.dmem.my_mem[i] = image[i];
+                dut.dmem.write_word(i, image[i]);
             end
             for (int i = 1; i < 32; i++) dut.regs.r[i] = 0;
             cycle = 0;
@@ -54,6 +83,7 @@ module tb_memoria_irq;
             tohost = 0;
             applied = mode == 1;
             pending = mode == 1 ? stimulus : 3'b0;
+            if (OPT_SYNC) @(negedge clk);
             reset = 0;
             while (tohost === 0 && cycle < CYCLE_LIMIT) begin
                 @(posedge clk);
@@ -88,7 +118,7 @@ module tb_memoria_irq;
                               name, cycle, $time, dut.csrs.mcause, dut.csrs.mepc, dut.csrs.mtval,
                               dut.csrs.mstatus, sampledPending);
                 end
-                tohost = dut.dmem.my_mem[32'hf000 >> 2];
+                tohost = dut.dmem.read_word(32'hf000 >> 2);
                 @(negedge clk);
                 if (takeIrq && irqs >= holdCount) begin
                     case (dut.csrs.mcause[3:0])
@@ -109,15 +139,15 @@ module tb_memoria_irq;
             if (mode == 1) begin
                 for (int i = 0; i < irqs; i++)
                     $fdisplay(signatureFile, "%s,%0d,%08h,%08h,%08h,%08h", name, i,
-                              dut.dmem.my_mem[(32'h8040 >> 2) + 4*i], dut.dmem.my_mem[(32'h8044 >> 2) + 4*i],
-                              dut.dmem.my_mem[(32'h8048 >> 2) + 4*i], dut.dmem.my_mem[(32'h804c >> 2) + 4*i]);
+                              dut.dmem.read_word((32'h8040 >> 2) + 4*i), dut.dmem.read_word((32'h8044 >> 2) + 4*i),
+                              dut.dmem.read_word((32'h8048 >> 2) + 4*i), dut.dmem.read_word((32'h804c >> 2) + 4*i));
             end
             $display("OBS,%s,%0d,%08h,%0d,%0d,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%08h,%h",
-                     name, cycle, tohost, traps, irqs, dut.regs.r[10], dut.dmem.my_mem[32'h8000 >> 2],
-                     dut.dmem.my_mem[32'h8004 >> 2], dut.dmem.my_mem[32'h8010 >> 2],
-                     dut.dmem.my_mem[32'h8014 >> 2], dut.dmem.my_mem[32'h8018 >> 2],
-                     dut.dmem.my_mem[32'h801c >> 2], dut.dmem.my_mem[32'hfffc >> 2],
-                     dut.dmem.my_mem[32'h3fc >> 2], dut.dmem.my_mem[32'h800 >> 2], pins);
+                     name, cycle, tohost, traps, irqs, dut.regs.r[10], dut.dmem.read_word(32'h8000 >> 2),
+                     dut.dmem.read_word(32'h8004 >> 2), dut.dmem.read_word(32'h8010 >> 2),
+                     dut.dmem.read_word(32'h8014 >> 2), dut.dmem.read_word(32'h8018 >> 2),
+                     dut.dmem.read_word(32'h801c >> 2), dut.dmem.read_word(32'hfffc >> 2),
+                     dut.dmem.read_word(32'h3fc >> 2), dut.dmem.read_word(32'h800 >> 2), pins);
         end
         $fclose(casesFile);
         $fclose(traceFile);

@@ -1,0 +1,2 @@
+tarea,modo,profundidad,resultado,esperado
+pipeline_bmc,bmc,24,PASS,PASS

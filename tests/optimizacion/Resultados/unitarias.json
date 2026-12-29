@@ -1,0 +1,39 @@
+{
+  "resultado": "PASS",
+  "resultados": {
+    "tb_regresion": [
+      "TEST_PASS"
+    ],
+    "tb_carga": [
+      "LOAD_PASS checks=27"
+    ],
+    "tb_mono_bram": [
+      "BRAM_MONO_PASS checks=16"
+    ]
+  },
+  "sha256": {
+    "core/monociclo/ALU_decoder.v": "e70c7354a29c49191df6f65e94d87a5f1559bc29068f4c64799a2dd11266794a",
+    "core/monociclo/alu_top.v": "0b3f1f0679369dba8337177846e154895d8b4cbc5b19a8bdcc5c7521861c0582",
+    "core/monociclo/and32.v": "4642d3af2fd2d152229e4b7acb36247ca8e11ec6bae9b1d61ddfcc4e4b5a5d4e",
+    "core/monociclo/Control_Unit.v": "080b532fea50a20b1def9f035d0335e71495b8e1a023ece2b1d334ada9ec1662",
+    "core/monociclo/Data_memory.v": "5a99e8957f2531576b2caba6fe8ba3363295a99e155746b786a5b511b24b6e58",
+    "core/monociclo/ImmExt.v": "3d0673841388aef88758ca34dd49f25656deb776766277bd343629d1fb0a7f2e",
+    "core/monociclo/Instruction_memory.v": "ac7e80f5c9a3272793cc9157e19b2f4f6a0a27c927c9fe6d96bb402d2b5c3721",
+    "core/monociclo/Main_decoder.v": "8c976fecbf5d6da12c4adb48b314c50ef891c2c215130ad2185270f1083cd27a",
+    "core/monociclo/mux2_1.v": "0e1d06ccbc805f22ea15785bd175f27ed12fc100d0064d3e268819de6129ea3b",
+    "core/monociclo/mux8_1_32.v": "566ed20422a14fe5fda36a594fd4de4fc488bb1375ab9ec66646662f11b407b2",
+    "core/monociclo/My_memory.v": "0a5866439ee80160b16434ea794d971c849855d7e178b1953c93738195bb7282",
+    "core/monociclo/or1.v": "e5d02fddbaa9cc80f44cd9c1d1be8ebef86f132f7dd3f3d66fd9e8e91304460d",
+    "core/monociclo/or32.v": "11cd84d8d00e9b0cae6917eb482751f1408ff66e1e89f2b1a6f127e6441631ce",
+    "core/monociclo/regfile.v": "699bc946ae46f37df9bcc61c1285802948ca325ebacecff5d3390835d1ff0130",
+    "core/monociclo/RV32_loader.v": "8c49d9bda36e55624f78e7848850fb2c91ab63abd1f7d5bb74de0626ac70e04c",
+    "core/monociclo/RV32I.v": "2ad77628e4693865f4af37e08be54cfe16a8accd69cf9202ca107975d89b361e",
+    "core/monociclo/shifter_top.v": "9ecfdae67e95f88a2959c473a7b70387ff4da775089fcdcb48398a545de2b15d",
+    "core/monociclo/xor32.v": "43bdbd046884fc5e84f0047fef25d3dc5f1fb5287c2ca6457b6c946bfc3393e8",
+    "core/monociclo/zero_extend_comp.v": "807f8d23e1ebb49f07183a56ef40c65659a7c4903cd09e62313c87c1e3723062",
+    "tests/riscv/tb_regresion.sv": "3630b493221ade6ee515fff8d828148f4566253a97051f6560800a5575f66bb6",
+    "tests/riscv/tb_carga.sv": "cb1b90434b8a1cc0656971a6e64759489550745e32678e4cc062a908d3f51710",
+    "tests/optimizacion/tb_mono_bram.sv": "8ab718a0c7fa4ad20941b94427340f399c51a6dcc901ec2b66da8ec5d6d9c529"
+  },
+  "evidencia_sha256": "985ddd589c31abc5370c2234e625261eb99b472b83398d00211349e9adacb524"
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "memory_address_bits": 16,
+    "sync_memory": 0,
+    "branch_fast": 2,
+    "fast_imem": 1,
+    "fast_dmem": 1,
+    "status": "PASS"
+  },
+  {
+    "memory_address_bits": 12,
+    "sync_memory": 0,
+    "branch_fast": 2,
+    "fast_imem": 1,
+    "fast_dmem": 1,
+    "status": "PASS"
+  },
+  {
+    "memory_address_bits": 16,
+    "sync_memory": 1,
+    "branch_fast": 2,
+    "fast_imem": 1,
+    "fast_dmem": 1,
+    "status": "PASS"
+  },
+  {
+    "memory_address_bits": 12,
+    "sync_memory": 1,
+    "branch_fast": 2,
+    "fast_imem": 1,
+    "fast_dmem": 1,
+    "status": "PASS"
+  }
+]

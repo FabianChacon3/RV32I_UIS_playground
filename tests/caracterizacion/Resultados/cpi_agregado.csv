@@ -1,0 +1,6 @@
+grupo,programas,retiros,ciclos_monociclo,ciclos_pipeline,cpi_monociclo,cpi_pipeline,burbujas_carga,redirecciones,relacion_frecuencia_equilibrio
+riscv-tests,42,12234,12234,13664,1.0,1.116887,208,527,1.116887
+dirigido,1,48,48,60,1.0,1.25,2,3,1.25
+semilla,16,8972,8972,12057,1.0,1.343848,609,1206,1.343848
+microbenchmark,7,803,803,1151,1.0,1.433375,64,128,1.433375
+total,66,22057,22057,26932,1.0,1.221018,883,1864,1.221018

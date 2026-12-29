@@ -1,11 +1,40 @@
 `timescale 1ns / 1ps
 
 module tb_pipeline;
+`ifdef OPT_SYNC_MEMORY
+    localparam OPT_SYNC = 1;
+`else
+    localparam OPT_SYNC = 0;
+`endif
+
+`ifdef OPT_EARLY_BRANCH
+    localparam OPT_EARLY = 1;
+`else
+    localparam OPT_EARLY = 0;
+`endif
     localparam WORDS = 16384;
     reg clk = 0, reset = 1, loading = 0;
     reg [31:0] word_in = 0;
     wire [6:0] pins;
-    RV32I_Pipe_IRQ dut(clk, loading, word_in, reset, 4'ha, 1'b0, 1'b0, 1'b0, pins);
+`ifdef OPT_BRANCH_DIRECT
+    localparam OPT_BRANCH = 2;
+`elsif OPT_BRANCH_SHARED
+    localparam OPT_BRANCH = 1;
+`else
+    localparam OPT_BRANCH = 0;
+`endif
+`ifdef OPT_FAST_IMEM
+    localparam OPT_IMEM = 1;
+`else
+    localparam OPT_IMEM = 0;
+`endif
+`ifdef OPT_FAST_DMEM
+    localparam OPT_DMEM = 1;
+`else
+    localparam OPT_DMEM = 0;
+`endif
+    RV32I_Pipe_IRQ #(.SYNC_MEM(OPT_SYNC), .EARLY_BRANCH(OPT_EARLY),
+        .BRANCH_FAST(OPT_BRANCH), .FAST_IMEM(OPT_IMEM), .FAST_DMEM(OPT_DMEM)) dut(clk, loading, word_in, reset, 4'ha, 1'b0, 1'b0, 1'b0, pins);
     always #5 clk = ~clk;
 
     reg [31:0] image [0:WORDS-1];
@@ -13,6 +42,12 @@ module tb_pipeline;
     integer manifest, count, trace_file, test_index, i;
     integer cycle_file;
     integer cycles, retired, stalls, redirects, byte_index, mem_kind, mem_size, rd;
+    integer early_redirects;
+    reg earlyM = 0, earlyW = 0;
+    always @(posedge clk) begin
+        earlyM <= !reset && !loading && dut.validE && dut.earlyE;
+        earlyW <= !reset && !loading && dut.validM && earlyM;
+    end
     reg done, store_now;
     reg [31:0] pc, instr, next_pc, mem_addr, mem_value, rd_value;
     reg [31:0] store_address, store_bytesM, store_bytesW;
@@ -35,7 +70,8 @@ module tb_pipeline;
 
     // Observe inputs before the edge and state after nonblocking assignments.
     always @(posedge clk) begin : check_transitions
-        reg oldD, oldE, oldM, expected_stall, redirect, frozen;
+        reg oldD, oldE, oldM, expected_stall, redirect, frozen, early;
+        reg [31:0] early_target;
         reg needs1, needs2, m1, m2, w1, w2, write_m, write_w;
         reg [31:0] oldPcF, oldPcD, oldInstrD, oldPcE, oldInstrE, oldPcM, oldInstrM, target;
         reg [6:0] opD, opE;
@@ -50,6 +86,8 @@ module tb_pipeline;
         expected_stall = oldD && oldE && opE == 7'h03 && load_rd != 0 && (needs1 || needs2);
         redirect = dut.redirect;
         target = dut.targetE;
+        early = dut.earlyRedirectD;
+        early_target = dut.earlyTargetD;
         frozen = reset || loading;
         monitored = monitored + 1;
         if (frozen) begin
@@ -57,6 +95,8 @@ module tb_pipeline;
             if ({dut.regs.WE, dut.dmem.WE, dut.storeEnable} !== 3'b000)
                 $fatal(1, "ASSERT inactive write at time %t", $time);
         end else begin
+            if (oldE && dut.earlyE && (!dut.takenE || dut.pcF !== target))
+                $fatal(1, "ASSERT early redirect differs from execute");
             if (dut.stall !== expected_stall)
                 $fatal(1, "ASSERT load-use decision at E=%h D=%h", oldPcE, oldPcD);
             if (dut.storeEnable !== (oldM && oldInstrM[6:0] == 7'h23))
@@ -96,7 +136,7 @@ module tb_pipeline;
                 if ((uses_rs1(opE) && m1 && w1) || (uses_rs2(opE) && m2 && w2))
                     bypass_hits[4] = bypass_hits[4] + 1;
                 if (opE == 7'h63)
-                    branch_outcomes[redirect] = branch_outcomes[redirect] + 1;
+                    branch_outcomes[dut.takenE] = branch_outcomes[dut.takenE] + 1;
             end
             if (redirect) begin
                 flush_checks = flush_checks + 1;
@@ -117,6 +157,8 @@ module tb_pipeline;
                 (oldE && {dut.pcM, dut.instrM} !== {oldPcE, oldInstrE}) ||
                 (oldM && {dut.pcW, dut.instrW} !== {oldPcM, oldInstrM}))
                 $fatal(1, "ASSERT older instruction lost advancing M/W");
+            if (early && (dut.validD || !dut.validE || dut.pcF !== early_target))
+                $fatal(1, "ASSERT early redirect failed");
             if (redirect && ({dut.validD, dut.validE} !== 2'b00 || dut.pcF !== target))
                 $fatal(1, "ASSERT redirect did not flush F/D at E=%h", oldPcE);
             if (expected_stall && ({dut.pcF, dut.pcD, dut.instrD, dut.validD, dut.validE} !==
@@ -150,7 +192,8 @@ module tb_pipeline;
             loading = 0; reset = 1;
             repeat (2) @(negedge clk);
             dut.regs.r[2] = 0;
-            dut.dmem.my_mem[16] = 32'hfeedcafe;
+            dut.dmem.write_word(16, 32'hfeedcafe);
+            if (OPT_SYNC) @(negedge clk);
             reset = 0;
             for (wait_cycles = 0; wait_cycles < 12; wait_cycles = wait_cycles + 1) begin
                 @(negedge clk);
@@ -159,7 +202,7 @@ module tb_pipeline;
             if (wait_cycles == 12) $fatal(1, "Missing both pending writes in reset/load scenario");
             reset = use_reset; loading = !use_reset; word_in = 32'h00000013;
             @(negedge clk);
-            if (dut.regs.r[2] !== 0 || dut.dmem.my_mem[16] !== 32'hfeedcafe)
+            if (dut.regs.r[2] !== 0 || dut.dmem.read_word(16) !== 32'hfeedcafe)
                 $fatal(1, "ASSERT cancellation altered architectural state");
             loading = 0; reset = 1;
             $display("PIPE_CANCEL_PASS reset=%0d", use_reset);
@@ -205,7 +248,7 @@ module tb_pipeline;
                 dut.imem.my_ram1.my_mem[i] = image[i][15:8];
                 dut.imem.my_ram2.my_mem[i] = image[i][23:16];
                 dut.imem.my_ram3.my_mem[i] = image[i][31:24];
-                dut.dmem.my_mem[i] = image[i];
+                dut.dmem.write_word(i, image[i]);
             end
             for (i = 0; i < 32; i = i + 1) dut.regs.r[i] = 0;
             trace_file = $fopen({name, ".csv"}, "w");
@@ -217,8 +260,9 @@ module tb_pipeline;
                 if (!cycle_file) $fatal(1, "Could not open retirement cycles");
                 $fdisplay(cycle_file, "cycle,load_hazard,redirects");
             end
-            done = 0; cycles = 0; retired = 0; stalls = 0; redirects = 0;
+            done = 0; cycles = 0; retired = 0; stalls = 0; redirects = 0; early_redirects = 0;
             store_bytesW = 0;
+            if (OPT_SYNC) @(negedge clk);
             reset = 0;
             while (!done && cycles < 20000) begin
                 @(posedge clk);
@@ -237,6 +281,7 @@ module tb_pipeline;
                     mem_addr = mem_kind ? dut.addressW : 0;
                     mem_value = mem_kind == 2 ? store_bytesW : 0;
                     if (dut.redirectW) redirects = redirects + 1;
+                    if (earlyW) early_redirects = early_redirects + 1;
                     retired = retired + 1;
                     #1;
                     rd_value = rd ? dut.regs.r[rd] : 0;
@@ -255,16 +300,17 @@ module tb_pipeline;
                 if (store_now)
                     for (byte_index = 0; byte_index < store_size; byte_index = byte_index + 1)
                         store_bytesM[8*byte_index +: 8] =
-                            dut.dmem.my_mem[(store_address + byte_index) >> 2][8*((store_address + byte_index) % 4) +: 8];
+                            (dut.dmem.read_word((store_address + byte_index) >> 2) >> (8*((store_address + byte_index) % 4)));
                 store_bytesW = store_bytesM;
             end
             $fclose(trace_file);
             if (cycle_file) $fclose(cycle_file);
             if (!done) $fatal(1, "TEST_TIMEOUT %s pcF=%h retired=%0d", name, dut.pcF, retired);
-            if (cycles != retired + 4 + stalls + 2*redirects)
+            if (cycles != retired + 4 + stalls + 2*redirects + early_redirects)
                 $fatal(1, "Cycle accounting failed for %s", name);
-            if (name == "hazards" && (stalls != 2 || redirects != 3))
+            if (name == "hazards" && (stalls != 2 || redirects + early_redirects != 3))
                 $fatal(1, "Directed hazard counts: stalls=%0d redirects=%0d", stalls, redirects);
+            $display("EARLY_PASS %s early=%0d", name, early_redirects);
             $display("PIPE_PASS %s cycles=%0d retired=%0d stalls=%0d redirects=%0d",
                      name, cycles, retired, stalls, redirects);
             @(negedge clk);

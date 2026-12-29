@@ -16,8 +16,8 @@ module tb_auditoria_pipeline;
 `ifdef AUDIT_HISTORICO
     `define IMEM dut.fetch_stage_inst.ins_mem
     `define REGS dut.idecoder_inst.RegFile.r
-    `define RAM dut.perifericos.DataMemPh.my_mem
-    `define RAM_INDEX(addr) (addr)
+    `define RAM_READ(addr) dut.perifericos.DataMemPh.my_mem[(addr)]
+    `define RAM_WRITE(addr,value) dut.perifericos.DataMemPh.my_mem[(addr)] = value
     wire [31:0] pcF = {22'b0, dut.PCF}, baseE = {22'b0, dut.PCE};
     wire [31:0] targetE = {22'b0, dut.PCTargetE};
     wire [31:0] operandD = dut.RD1D, sourceE = dut.execute_stage_inst.SrcAE;
@@ -32,8 +32,8 @@ module tb_auditoria_pipeline;
 `else
     `define IMEM dut.imem
     `define REGS dut.regs.r
-    `define RAM dut.dmem.my_mem
-    `define RAM_INDEX(addr) ((addr) >> 2)
+    `define RAM_READ(addr) dut.dmem.read_word((addr) >> 2)
+    `define RAM_WRITE(addr,value) dut.dmem.write_word((addr) >> 2,value)
     wire [31:0] pcF = dut.pcF, baseE = dut.pcE, targetE = dut.targetE;
     wire [31:0] operandD = dut.raw1D, sourceE = dut.srcA;
     wire [31:0] aluE = dut.aluE, forwardM = dut.resultM;
@@ -90,9 +90,9 @@ module tb_auditoria_pipeline;
         for (int i = 0; i < 64; i++) load_word(i, NOP);
         repeat (6) @(negedge clk); // drain stale control even in the archived design
         for (int i = 1; i < 32; i++) `REGS[i] = 0;
-        `RAM[`RAM_INDEX(0)] = 32'h11223344;
-        `RAM[`RAM_INDEX(16)] = 32'h55667788;
-        `RAM[`RAM_INDEX(20)] = 32'h99aabbcc;
+        `RAM_WRITE(0,32'h11223344);
+        `RAM_WRITE(16,32'h55667788);
+        `RAM_WRITE(20,32'h99aabbcc);
         scenario = name;
         cycle = 0;
         start_failures = failures;
@@ -128,7 +128,7 @@ module tb_auditoria_pipeline;
         loading = !with_reset;
         tick(1);
         check("x12_conservado", `REGS[12], 0);
-        check("RAM_conservada", `RAM[`RAM_INDEX(16)], 32'h55667788);
+        check("RAM_conservada", `RAM_READ(16), 32'h55667788);
         finish_case();
     endtask
 
@@ -146,7 +146,7 @@ module tb_auditoria_pipeline;
         check("operando_E", sourceE, 7);
         tick(5);
         check("x2", `REGS[2], 8);
-        check("dato_store", `RAM[`RAM_INDEX(16)], 8);
+        check("dato_store", `RAM_READ(16), 8);
         check("x0", `REGS[0], 0);
         finish_case();
 
@@ -269,7 +269,7 @@ module tb_auditoria_pipeline;
         check("fetch_redirigido", pcF, 12);
         check("store_anulado_al_entrar_E", storeE, 0);
         tick(9);
-        check("store_anulado_en_RAM", `RAM[`RAM_INDEX(16)], 32'h55667788);
+        check("store_anulado_en_RAM", `RAM_READ(16), 32'h55667788);
         check("escritura_F_anulada", `REGS[7], 0);
         check("destino_ejecutado", `REGS[8], 11);
         check("link_x5", `REGS[5], 4);
@@ -328,7 +328,7 @@ module tb_auditoria_pipeline;
         load_word(1, store(6, 0, 16));
         reset = 0;
         tick(7);
-        check("preserva_tres_bytes", `RAM[`RAM_INDEX(16)], 32'h556677a5);
+        check("preserva_tres_bytes", `RAM_READ(16), 32'h556677a5);
         finish_case();
 
         prepare("auipc");

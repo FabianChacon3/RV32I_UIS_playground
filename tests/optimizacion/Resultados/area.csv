@@ -1,0 +1,19 @@
+version,core,bits,modo,etapa,lut,ff,lutram,bram,dmem_lut,csr_lut,evidencia
+referencia UIS,monociclo,8,integrated,synth,11045,2080,80,0,10355,0,tests/caracterizacion/Resultados/area.csv
+referencia UIS,monociclo,16,isolated,synth,652,32,48,0,0,0,tests/caracterizacion/Resultados/area.csv
+referencia UIS,pipeline,10,integrated,synth,46283,8973,176,0,44715,655,tests/caracterizacion/Resultados/area.csv
+referencia UIS,pipeline,8,integrated,synth,11777,2829,80,0,10355,634,tests/caracterizacion/Resultados/area.csv
+referencia UIS,pipeline,16,isolated,synth,1431,781,48,0,0,676,tests/caracterizacion/Resultados/area.csv
+optimizado UIS,monociclo,16,isolated,synth,543,32,48,0,0,0,mono_aislado_final/informes.zip#utilization_synth.rpt
+optimizado UIS,pipeline,16,isolated,synth,1248,781,48,0,0,604,pipeline_aislado_final/informes.zip#utilization_synth.rpt
+optimizado UIS,monociclo,8,async,synth,738,32,112,0,157,0,mono_async_256/informes.zip#utilization_synth.rpt
+optimizado UIS,pipeline,8,async,synth,1446,781,112,0,158,608,pipeline_async_256/informes.zip#utilization_synth.rpt
+optimizado UIS,pipeline,10,async,synth,1620,781,304,0,261,589,pipeline_async_1024/informes.zip#utilization_synth.rpt
+optimizado UIS,monociclo,16,BRAM,synth,764,107,48,32,155,0,mono_bram/informes.zip#utilization_synth.rpt
+optimizado UIS,monociclo,16,BRAM,route,844,121,44,32,185,0,mono_bram/informes.zip#utilization_route.rpt
+optimizado UIS,pipeline,16,BRAM,synth,1571,855,48,32,155,740,pipeline_bram/informes.zip#utilization_synth.rpt
+optimizado UIS,pipeline,16,BRAM,route,1514,855,44,32,155,674,pipeline_bram/informes.zip#utilization_route.rpt
+Ibex,Ibex 2 etapas,16,isolated,synth,2062,754,48,0,0,0,ibex2_fpga/informes.zip#utilization_synth.rpt
+Ibex,Ibex 3 etapas,16,isolated,synth,2027,828,48,0,0,0,ibex3_fpga/informes.zip#utilization_synth.rpt
+Ibex,Ibex 3 etapas,16,BRAM,synth,2080,857,48,32,0,0,ibex3_sistema/informes.zip#utilization_synth.rpt
+Ibex,Ibex 3 etapas,16,BRAM,route,2189,861,44,32,0,0,ibex3_sistema/informes.zip#utilization_route.rpt

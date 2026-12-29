@@ -1,0 +1,41 @@
+{
+  "sync_memory": false,
+  "resultados": {
+    "hazards": "PASS",
+    "excepciones": {
+      "failed": 0,
+      "result": "PASS"
+    },
+    "memoria_irq": {
+      "failed": 0,
+      "result": "PASS"
+    }
+  },
+  "sha256": {
+    "core/monociclo/Instruction_memory.v": "ac7e80f5c9a3272793cc9157e19b2f4f6a0a27c927c9fe6d96bb402d2b5c3721",
+    "core/monociclo/My_memory.v": "0a5866439ee80160b16434ea794d971c849855d7e178b1953c93738195bb7282",
+    "core/monociclo/Data_memory.v": "5a99e8957f2531576b2caba6fe8ba3363295a99e155746b786a5b511b24b6e58",
+    "core/monociclo/regfile.v": "699bc946ae46f37df9bcc61c1285802948ca325ebacecff5d3390835d1ff0130",
+    "core/monociclo/ImmExt.v": "3d0673841388aef88758ca34dd49f25656deb776766277bd343629d1fb0a7f2e",
+    "core/monociclo/Main_decoder.v": "8c976fecbf5d6da12c4adb48b314c50ef891c2c215130ad2185270f1083cd27a",
+    "core/monociclo/ALU_decoder.v": "e70c7354a29c49191df6f65e94d87a5f1559bc29068f4c64799a2dd11266794a",
+    "core/monociclo/alu_top.v": "0b3f1f0679369dba8337177846e154895d8b4cbc5b19a8bdcc5c7521861c0582",
+    "core/monociclo/zero_extend_comp.v": "807f8d23e1ebb49f07183a56ef40c65659a7c4903cd09e62313c87c1e3723062",
+    "core/monociclo/shifter_top.v": "9ecfdae67e95f88a2959c473a7b70387ff4da775089fcdcb48398a545de2b15d",
+    "core/monociclo/mux2_1.v": "0e1d06ccbc805f22ea15785bd175f27ed12fc100d0064d3e268819de6129ea3b",
+    "core/monociclo/mux8_1_32.v": "566ed20422a14fe5fda36a594fd4de4fc488bb1375ab9ec66646662f11b407b2",
+    "core/monociclo/and32.v": "4642d3af2fd2d152229e4b7acb36247ca8e11ec6bae9b1d61ddfcc4e4b5a5d4e",
+    "core/monociclo/or32.v": "11cd84d8d00e9b0cae6917eb482751f1408ff66e1e89f2b1a6f127e6441631ce",
+    "core/monociclo/xor32.v": "43bdbd046884fc5e84f0047fef25d3dc5f1fb5287c2ca6457b6c946bfc3393e8",
+    "core/pipeline/Hazard_Unit.v": "b961141d223773473c6c777c9af371a5f43b180badbac892aca8aa3b11f45dcd",
+    "core/pipeline/Machine_CSRS.v": "285980e29b06ce2761dd5ff6bbeb5bfb5262b2de4ff293b44f0452e5cfb454a6",
+    "core/pipeline/Machine_Interrupts.v": "d487ef58fb4d5fa3e80725d988f5139b643b25a80ff03570e9621af55d2a56d3",
+    "core/pipeline/Pipeline_Decoder.v": "895b71aff3e075c539766337cd6937c3d0dfa80208c0e1112ca6b86c96821410",
+    "core/pipeline/RV32I_Pipe.v": "f8458295594c73605953769e3fe0a18d7da1a6686d43805ba7b686e792084f78",
+    "tests/pipeline/excepciones/tb_excepciones.sv": "10a8c9532a9e04a2f005ad711957fe0c57131dc2339c430e7cfa46d1d296a51b",
+    "tests/pipeline/memoria_irq/tb_memoria_irq.sv": "f8bd3a6d7b519c3cc9141d287e4c6c5c946540aea0c9227350889d454d568fb1",
+    "docs/auditoria/pipeline/tb_auditoria.sv": "1cb3405b187b8a4609fd1357657c1e2dbb851b6d895ec9a7172afdb4f6f6f2c0",
+    "tests/optimizacion/dirigidas.py": "aa2f9ba01a91a8c21026b204756beb4d08c47c56deae0ef19bc00a50872c244c"
+  },
+  "evidencia_sha256": "7b59db21476cf6ae3f32770fd5148d5e88c205bc87e74eb2e17a161b861bebcc"
+}

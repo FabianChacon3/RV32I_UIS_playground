@@ -1,0 +1,21 @@
+{
+  "result": "PASS",
+  "returncode": 0,
+  "part": "xc7a35tcpg236-1",
+  "period_ns": 15,
+  "writeback_stage": 1,
+  "register_file": "FPGA",
+  "rv32m": "None",
+  "branch_target_alu": true,
+  "ibex_revision": "38c070939183cc10940b66c8e9e04eeca6b65470",
+  "source_sha256": "dfcb1509a262279e9282bc5a7e51b4f400a3083bdb9600c02250dc4f16fe9928",
+  "native_regfile_sha256": "ac900763f8ae456b932b6f62072e9c8023735c0f5a7d5d1da013211b4c3b1570",
+  "wrapper_sha256": "546b36410371249e082be5f8225e9cb1652ffac748531dc9d1950a3c88a7e786",
+  "tcl_sha256": "5ec7b2111eb0688e2b89dba1f4089ea2e63d10377d6040b7a3426b5a4c0c9d7c",
+  "reference_archives": {
+    "edalize_source.tar": "80b33ce36e60afa599e340e94570a61ae59cc7312215ed67516429bee34de43a",
+    "fusesoc_source.tar": "85b8d644dfd854fc1ae21f475284deaa94c64425b2e4e8856221870144358fb6",
+    "ibex_source.tar": "cdb78c40f4cb583ebaca2429b9028613e72dd2f0960247135fceaa4c8d589b72"
+  },
+  "archive_sha256": "a5db568b0d7060c352b08422586be818bef3f16997ace1100ff10da70f9cd925"
+}

@@ -1,0 +1,7 @@
+escenario,variante,campo,esperado,observado,veredicto,discrepancias
+sw_mmio_a_ram,actual,mtval,00000800,00000800,PASS,
+sw_mmio_a_ram,mut_fault_address,mtval,00000800,000007ff,FAIL,firma2 trap_preciso
+irq_externa,actual,mepc,00000040,00000040,PASS,
+irq_externa,mut_irq_csr_bypass,mepc,00000040,00000048,FAIL,secuencia_irq firma_manejador
+imem_fuera_mapa,actual,palabra_0,11223344,11223344,PASS,
+imem_fuera_mapa,mut_imem_alias,palabra_0,11223344,00000080,FAIL,escritura_fuera_mapa

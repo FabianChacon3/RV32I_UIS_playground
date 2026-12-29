@@ -1,0 +1,46 @@
+tarea,escenario,paso_solver,resultado,archivo,traza,fuente_instrumentada
+machine_events_cover,Salto descarta una escritura joven a memoria,4,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace0.vcd,RV32I_Pipe.v:1071
+machine_events_cover,Bloqueo por dependencia de carga,4,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace1.vcd,RV32I_Pipe.v:1072
+machine_events_cover,Fallo en M frente a un salto en E,5,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace2.vcd,RV32I_Pipe.v:1070
+machine_events_cover,Acceso inv?lido en 0xffffffff,5,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace3.vcd,RV32I_Pipe.v:704
+machine_events_cover,Escritura que cruza de MMIO a RAM en 0x800,5,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace4.vcd,RV32I_Pipe.v:702
+machine_events_cover,Escritura que cruza de RAM a MMIO en 0x400,5,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace5.vcd,RV32I_Pipe.v:701
+machine_events_cover,Reset o carga cancela efectos simult?neos en M y W,6,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace6.vcd,RV32I_Pipe.v:1075
+machine_events_cover,Dos escrituras distintas a mtvec antes de un trap,6,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace7.vcd,RV32I_Pipe.v:722
+machine_events_cover,IRQ aceptada en E,6,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace8.vcd,RV32I_Pipe.v:1073
+machine_events_cover,Habilitaci?n global en M permite IRQ inmediata,6,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace8.vcd,RV32I_Pipe.v:712
+machine_events_cover,Carga que cruza 0x10000 desde RAM,6,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace9.vcd,RV32I_Pipe.v:703
+machine_events_cover,ECALL frente a IRQ,6,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace10.vcd,RV32I_Pipe.v:706
+machine_events_cover,Escritura a mie en M permite IRQ inmediata,6,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace11.vcd,RV32I_Pipe.v:713
+machine_events_cover,Fallo de lectura de instrucci?n aceptado,7,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace12.vcd,RV32I_Pipe.v:707
+machine_events_cover,Salto descarta lectura inv?lida en D,7,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace13.vcd,RV32I_Pipe.v:708
+machine_events_cover,IRQ de temporizador como ?nica elegible,7,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace14.vcd,RV32I_Pipe.v:711
+machine_events_cover,"Fallo en M, excepci?n en E e IRQ simult?neos",7,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace15.vcd,RV32I_Pipe.v:1069
+machine_events_cover,Fallo en M frente a ECALL e IRQ,7,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace16.vcd,RV32I_Pipe.v:705
+machine_events_cover,IRQ externa enmascarada con software y temporizador elegibles,7,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace17.vcd,RV32I_Pipe.v:710
+machine_events_cover,Tres IRQ elegibles simult?neas,7,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace18.vcd,RV32I_Pipe.v:709
+machine_events_cover,Deshabilitaci?n global en M bloquea IRQ,7,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace19.vcd,RV32I_Pipe.v:715
+machine_events_cover,IRQ registrada en W,8,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace20.vcd,RV32I_Pipe.v:1074
+machine_events_cover,IRQ persistente durante MRET con habilitaci?n restaurada,10,PASS,eventos/evidencias.zip,machine_events_cover/engine_0/trace21.vcd,RV32I_Pipe.v:717
+pipeline_dmem_cover,Salto descarta una escritura joven a memoria,4,PASS,dmem/evidencias.zip,pipeline_dmem_cover/engine_0/trace0.vcd,RV32I_Pipe.v:1045
+pipeline_dmem_cover,Bloqueo por dependencia de carga,4,PASS,dmem/evidencias.zip,pipeline_dmem_cover/engine_0/trace1.vcd,RV32I_Pipe.v:1046
+pipeline_dmem_cover,Fallo en M frente a un salto en E,5,PASS,dmem/evidencias.zip,pipeline_dmem_cover/engine_0/trace2.vcd,RV32I_Pipe.v:1044
+pipeline_dmem_cover,Reescritura de un byte conocido,6,PASS,dmem/evidencias.zip,pipeline_dmem_cover/engine_0/trace3.vcd,Data_memory.v:97
+pipeline_dmem_cover,Lectura tras escritura a la misma direcci?n,6,PASS,dmem/evidencias.zip,pipeline_dmem_cover/engine_0/trace4.vcd,RV32I_Pipe.v:486
+pipeline_dmem_cover,Reset o carga cancela efectos simult?neos en M y W,6,PASS,dmem/evidencias.zip,pipeline_dmem_cover/engine_0/trace5.vcd,RV32I_Pipe.v:1049
+pipeline_dmem_cover,IRQ aceptada en E,6,PASS,dmem/evidencias.zip,pipeline_dmem_cover/engine_0/trace6.vcd,RV32I_Pipe.v:1047
+pipeline_dmem_cover,"Fallo en M, excepci?n en E e IRQ simult?neos",7,PASS,dmem/evidencias.zip,pipeline_dmem_cover/engine_0/trace7.vcd,RV32I_Pipe.v:1043
+pipeline_dmem_cover,IRQ registrada en W,8,PASS,dmem/evidencias.zip,pipeline_dmem_cover/engine_0/trace8.vcd,RV32I_Pipe.v:1048
+imem_cover,Lectura de palabra escrita en IMEM,2,PASS,imem/evidencias.zip,imem_cover/engine_0/trace0.vcd,Instruction_memory.v:70
+imem_cover,Escritura fuera de IMEM con ?ndice f?sico coincidente,2,PASS,imem/evidencias.zip,imem_cover/engine_0/trace1.vcd,Instruction_memory.v:71
+imem_cover,Escritura desalineada en IMEM con ?ndice f?sico coincidente,2,PASS,imem/evidencias.zip,imem_cover/engine_0/trace2.vcd,Instruction_memory.v:74
+pipeline_imem_cover,Lectura de palabra escrita en IMEM,2,PASS,imem/evidencias.zip,pipeline_imem_cover/engine_0/trace0.vcd,Instruction_memory.v:70
+pipeline_imem_cover,Carga de programa seguida por reset,3,PASS,imem/evidencias.zip,pipeline_imem_cover/engine_0/trace1.vcd,RV32I_Pipe.v:749
+pipeline_imem_cover,Salto descarta una escritura joven a memoria,4,PASS,imem/evidencias.zip,pipeline_imem_cover/engine_0/trace2.vcd,RV32I_Pipe.v:1067
+pipeline_imem_cover,Bloqueo por dependencia de carga,4,PASS,imem/evidencias.zip,pipeline_imem_cover/engine_0/trace3.vcd,RV32I_Pipe.v:1068
+pipeline_imem_cover,Escritura fuera de IMEM con ?ndice f?sico coincidente,5,PASS,imem/evidencias.zip,pipeline_imem_cover/engine_0/trace4.vcd,Instruction_memory.v:71
+pipeline_imem_cover,Fallo en M frente a un salto en E,5,PASS,imem/evidencias.zip,pipeline_imem_cover/engine_0/trace5.vcd,RV32I_Pipe.v:1066
+pipeline_imem_cover,Reset o carga cancela efectos simult?neos en M y W,6,PASS,imem/evidencias.zip,pipeline_imem_cover/engine_0/trace6.vcd,RV32I_Pipe.v:1071
+pipeline_imem_cover,IRQ aceptada en E,6,PASS,imem/evidencias.zip,pipeline_imem_cover/engine_0/trace7.vcd,RV32I_Pipe.v:1069
+pipeline_imem_cover,"Fallo en M, excepci?n en E e IRQ simult?neos",7,PASS,imem/evidencias.zip,pipeline_imem_cover/engine_0/trace8.vcd,RV32I_Pipe.v:1065
+pipeline_imem_cover,IRQ registrada en W,8,PASS,imem/evidencias.zip,pipeline_imem_cover/engine_0/trace9.vcd,RV32I_Pipe.v:1070

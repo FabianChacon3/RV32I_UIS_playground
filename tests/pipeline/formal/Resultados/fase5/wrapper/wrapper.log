@@ -1,0 +1,17 @@
+
+-- Executing script file `wrapper.ys' --
+
+1. Executing Verilog-2005 frontend: RV32I_Pipe.v
+Parsing Verilog input from `RV32I_Pipe.v' to AST representation.
+Generating RTLIL representation for module `\RV32I_Pipe_IRQ'.
+Generating RTLIL representation for module `\RV32I_Pipe'.
+Successfully finished Verilog frontend.
+
+2. Executing JSON backend.
+Parameter \MEM_ADDR_BITS = 12
+
+3. Executing AST frontend in derive mode using pre-parsed AST for module `\RV32I_Pipe'.
+Parameter \MEM_ADDR_BITS = 12
+Generating RTLIL representation for module `$paramod\RV32I_Pipe\MEM_ADDR_BITS=s32'00000000000000000000000000001100'.
+
+4. Executing JSON backend.

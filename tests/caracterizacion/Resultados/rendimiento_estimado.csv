@@ -1,0 +1,8 @@
+programa,bits,cpi_monociclo,cpi_pipeline,mhz_monociclo,mhz_pipeline,mips_monociclo_estimadas,mips_pipeline_estimadas,aceleracion_estimada,mips_monociclo_con_io,mips_pipeline_con_io
+micro_alu_independent,8,1.0,1.0,43.159,63.123,43.159,63.123,1.463,34.059,63.123
+micro_alu_raw,8,1.0,1.0,43.159,63.123,43.159,63.123,1.463,34.059,63.123
+micro_load_independent,8,1.0,1.0,43.159,63.123,43.159,63.123,1.463,34.059,63.123
+micro_load_use,8,1.0,1.5,43.159,63.123,43.159,42.082,0.975,34.059,42.082
+micro_branch_not_taken,8,1.0,1.0,43.159,63.123,43.159,63.123,1.463,34.059,63.123
+micro_branch_taken,8,1.0,3.0,43.159,63.123,43.159,21.041,0.488,34.059,21.041
+micro_jalr_raw,8,1.0,1.666667,43.159,63.123,43.159,37.874,0.878,34.059,37.874

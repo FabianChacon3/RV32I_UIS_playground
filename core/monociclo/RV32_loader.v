@@ -1,4 +1,4 @@
-module RV32_loader #(parameter MEM_ADDR_BITS = 16)(
+module RV32_loader #(parameter MEM_ADDR_BITS = 16, parameter SYNC_IMEM = 0, parameter SYNC_DMEM = 0)(
     input clk,
     input WE_mem,
     input [31:0] WD_mem,
@@ -8,15 +8,18 @@ module RV32_loader #(parameter MEM_ADDR_BITS = 16)(
     );
     
     reg [31:0] PC;
+    wire [31:0] instructionReadAddress;
+    reg loadPending;
+    wire loadWait;
     wire [31:0] instrR;
     wire [31:0] instr;
     
-    Instruction_memory #(.N(MEM_ADDR_BITS)) ins_mem(
+    Instruction_memory #(.N(MEM_ADDR_BITS), .SYNC_READ(SYNC_IMEM)) ins_mem(
         .clk(clk),
         .WE(WE_mem),
         .A(PC),
         .WD(WD_mem),
-        .RD(instrR)
+        .RD(instrR), .RA(SYNC_IMEM ? instructionReadAddress : 32'b0)
     );
     
     assign instr = Write ? 1'b0 : instrR;
@@ -29,6 +32,12 @@ module RV32_loader #(parameter MEM_ADDR_BITS = 16)(
     assign op = instr[6:0];
     assign funct3 = instr[14:12];
     assign funct7_5 = instr[30];
+    // Optional FPGA configuration: a synchronous data load takes two cycles.
+    assign loadWait = SYNC_DMEM && (!Reset && !WE_mem && !Write) && op == 7'h03 && !loadPending;
+    always @(posedge clk) begin
+        if (!(!Reset && !WE_mem && !Write)) loadPending <= 0;
+        else loadPending <= loadWait;
+    end
     
     wire RegWrite;
     wire [1:0] ImmSrc;
@@ -57,7 +66,7 @@ module RV32_loader #(parameter MEM_ADDR_BITS = 16)(
     
     regfile RegFile(
         .clk(clk),
-        .WE(RegWrite && !Reset && !WE_mem && !Write),
+        .WE(RegWrite && !Reset && !WE_mem && !Write && !loadWait),
         .A1(instr[19:15]),
         .A2(instr[24:20]),
         .A3(instr[11:7]),
@@ -100,13 +109,13 @@ module RV32_loader #(parameter MEM_ADDR_BITS = 16)(
     
     wire [31:0] ReadData;
     
-    Data_memory #(.N(MEM_ADDR_BITS)) DataMem(
+    Data_memory #(.N(MEM_ADDR_BITS), .SYNC_READ(SYNC_DMEM)) DataMem(
         .clk(clk),           
         .WE(MemWrite && !Reset && !WE_mem && !Write),            
         .A(ALUResult),  
         .WD(RD2_reg), 
         .RD(ReadData),
-        .funct3(funct3)
+        .funct3(funct3), .RA(SYNC_DMEM ? ALUResult : 32'b0), .RFUNCT3(SYNC_DMEM ? funct3 : 3'b0)
     );
     
     //Contador del programa
@@ -117,13 +126,14 @@ module RV32_loader #(parameter MEM_ADDR_BITS = 16)(
     assign PCSrcR = Write ? 1'b0 : PCSrc;
     wire [31:0] PCNext, PCTarget;
     assign PCNext = PCSrcR ? PCTarget : PCPlus4;
+    assign instructionReadAddress = Reset ? 32'b0 : (Write || WE_mem) ? PCPlus4 : loadWait ? PC : PCNext;
     
     //Registro contador
     always @(posedge clk or posedge Reset) begin
         if (Reset)
             PC <= 0;
         else
-            PC <= (Write || WE_mem) ? PCPlus4 : PCNext; 
+            PC <= (Write || WE_mem) ? PCPlus4 : loadWait ? PC : PCNext;
     end
     
     // Branch/JAL son relativos al PC; JALR usa rs1 y limpia el bit 0.

@@ -14,7 +14,7 @@ module tb_regresion;
     reg [9:0] ma = 0;
     reg [31:0] mwd = 0;
     wire [31:0] mrd;
-    Data_memory #(.N(10)) dm(clk, mwe, {22'b0, ma}, mwd, mrd, 3'b010);
+    Data_memory #(.N(10)) dm(clk, mwe, {22'b0, ma}, mwd, mrd, 3'b010, 32'b0, 3'b0);
 
     reg [6:0] op = 7'b0110011;
     reg [2:0] f3 = 0;
@@ -25,7 +25,7 @@ module tb_regresion;
     wire [2:0] actrl;
     wire [31:0] ar;
     Control_Unit cu(op, f3, f7, zero, rw, isrc, asrc, mw, rsrc, pcs, actrl);
-    alu_top alu(aa, ab, f3, f7, actrl, ar, zero);
+    alu_top alu(aa, ab, f3, f7, actrl, ar, zero, , );
 
     reg cpu_clk = 0, reset = 1;
     wire [31:0] result_core, result_loader;
@@ -84,7 +84,7 @@ module tb_regresion;
         check("x0_lectura", rd1, 0);
         check("x0_no_escribible", rf.r[0], 0);
 
-        dm.my_mem[0] = 32'h11111111; dm.my_mem[1] = 32'h22222222;
+        dm.write_word(0, 32'h11111111); dm.write_word(1, 32'h22222222);
         ma = 0; tick();
         check("dmem_lectura_tras_flanco", mrd, 32'h11111111);
         ma = 4; #1;
@@ -139,11 +139,11 @@ module tb_regresion;
         check("loader_dependencia_x2", loader.RegFile.r[2], 6);
 
         // LW aislado: memoria con dato conocido antes de emitir la carga.
-        core.DataMem.my_mem[0] = 32'haabbccdd;
-        loader.DataMem.my_mem[0] = 32'haabbccdd;
+        core.DataMem.write_word(0, 32'haabbccdd);
+        loader.DataMem.write_word(0, 32'haabbccdd);
         instruction(0, 32'h00000013); reset = 1; cpu_tick(); reset = 0;
-        core.DataMem.my_mem[1] = 32'h12345678;
-        loader.DataMem.my_mem[1] = 32'h12345678;
+        core.DataMem.write_word(1, 32'h12345678);
+        loader.DataMem.write_word(1, 32'h12345678);
         instruction(0, 32'h00402283); // lw x5,4(x0), cambia direccion durante ciclo
         #1; cpu_tick();
         check("RV32I_LW_x5", core.RegFile.r[5], 32'h12345678);

@@ -8,3 +8,4 @@
 *.zip binary
 *.wdb binary
 tests/pipeline/ibex/*.sh text eol=lf
+tests/optimizacion/*.sh text eol=lf

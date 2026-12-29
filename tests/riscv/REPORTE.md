@@ -111,7 +111,7 @@ Las 418 comprobaciones originales se conservaron en `tb_regresion.sv`; sólo se 
 | Archivo | Contenido |
 | --- | --- |
 | [Resultados/resultados.csv](Resultados/resultados.csv) | PASS y ciclos de cada programa en ambos tops. |
-| [Resultados/resumen.json](Resultados/resumen.json) | Commit, herramientas, selección, exclusiones y hashes de artefactos. |
+| [Resultados/resumen.json](Resultados/resumen.json) | Revisión de fuentes, herramientas, selección, exclusiones y hashes de artefactos. |
 | [Resultados/tb_riscv_tests_simulate.log](Resultados/tb_riscv_tests_simulate.log) | Los 42 PASS y `SUITE_PASS tests=42 executions=84`. |
 | [Resultados/tb_regresion_simulate.log](Resultados/tb_regresion_simulate.log) | `AUDIT_SUMMARY checks=418 passed=418 failed=0`. |
 | [Resultados/tb_carga_simulate.log](Resultados/tb_carga_simulate.log) | `LOAD_PASS checks=27`. |

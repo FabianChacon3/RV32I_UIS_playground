@@ -1,0 +1,8 @@
+core,bits,modo,etapa,lut,lut_logica,lut_memoria,ff,bram,dsp,lut_dmem,ff_dmem,lut_imem,ff_imem,lut_csr,ff_csr
+monociclo,8,integrated,synth,11045,10965,80,2080,0,0,10355,2048,38,0,0,0
+monociclo,8,integrated,route,11936,11860,76,2085,0,0,11258,2048,38,0,0,0
+monociclo,16,isolated,synth,652,604,48,32,0,0,0,0,0,0,0,0
+pipeline,10,integrated,synth,46283,46107,176,8973,0,0,44715,8192,133,0,655,129
+pipeline,8,integrated,synth,11777,11697,80,2829,0,0,10355,2048,38,0,634,129
+pipeline,8,integrated,route,11611,11535,76,2829,0,0,10234,2048,38,0,633,129
+pipeline,16,isolated,synth,1431,1383,48,781,0,0,0,0,0,0,676,129

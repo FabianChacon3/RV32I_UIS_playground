@@ -21,6 +21,9 @@ def main():
     parser.add_argument("--depth", type=int, default=12, help="Cycle at which to check each property")
     parser.add_argument("--jobs", type=int, default=3, help="Number of solver tasks to run in parallel")
     parser.add_argument("--coherent-imem", action="store_true", help="Keep each fetched instruction word stable by address")
+    parser.add_argument("--branch-fast", type=int, choices=(0,1,2), default=0)
+    parser.add_argument("--fast-imem", action="store_true")
+    parser.add_argument("--fast-dmem", action="store_true")
     args = parser.parse_args()
     if args.depth < 6:
         parser.error("--depth must be at least 6")
@@ -59,7 +62,9 @@ def main():
         (work / source.name).write_text(text, newline="\n")
     for name in COMMON:
         shutil.copyfile(REPO / "core/monociclo" / (name + ".v"), work / (name + ".v"))
-    shutil.copyfile(ROOT / "rvfi_wrapper.sv", work / "wrapper.sv")
+    wrapper = (ROOT / "rvfi_wrapper.sv").read_text(encoding="utf-8")
+    wrapper = wrapper.replace("RV32I_Pipe_IRQ dut(", f"RV32I_Pipe_IRQ #(.BRANCH_FAST({args.branch_fast}), .FAST_IMEM({int(args.fast_imem)}), .FAST_DMEM({int(args.fast_dmem)})) dut(")
+    (work / "wrapper.sv").write_text(wrapper, encoding="utf-8", newline="\n")
     memory = (ROOT / "memorias.sv").read_text()
     # The real memory performs sign/zero extension before returning a read.
     before = "    assign RD = data;"
@@ -120,7 +125,7 @@ printf '%s\n' *.sby | xargs -P "$1" -n 1 bash -c 'timeout 120 sby -f "$1" > "$1.
         rows.append(dict(check=check.stem, status=result.read_text().split()[0] if result.exists() else "INCONCLUSIVE",
                          mode="cover" if check.stem.endswith("_cover") else "bmc",
                          check_cycle=depth, depth=depth + 1))
-    summary = dict(upstream=PIN, image=IMAGE, checks=rows,
+    summary = dict(branch_fast=args.branch_fast, fast_imem=args.fast_imem, fast_dmem=args.fast_dmem, upstream=PIN, image=IMAGE, checks=rows,
                    source_hashes={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                   for p in work.glob("*") if p.suffix in (".v", ".sv", ".cfg")},
                    coherent_imem=args.coherent_imem,
