@@ -7,7 +7,7 @@ set rtl [file normalize [lindex $argv 0]]
 set output [file normalize [lindex $argv 1]]
 file mkdir $output
 
-foreach module {regfile ImmExt Main_decoder ALU_decoder alu_top zero_extend_comp shifter_top mux2_1 mux8_1_32 and32 or32 xor32} {
+foreach module {regfile ImmExt Main_decoder ALU_decoder alu_top shifter_top mux8_1_32} {
     read_verilog [file join $repo core monociclo $module.v]
 }
 read_verilog [file join $bench memorias_sintesis.v]

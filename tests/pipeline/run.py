@@ -25,8 +25,8 @@ MONO = ROOT.parent / "riscv"
 SPIKE = ROOT.parent / "spike"
 HISTORICAL = REPO / "docs/historico/pipeline"
 COMMON = ["Instruction_memory", "My_memory", "Data_memory", "regfile", "ImmExt",
-          "Main_decoder", "ALU_decoder", "alu_top", "zero_extend_comp", "shifter_top",
-          "mux2_1", "mux8_1_32", "and32", "or32", "xor32"]
+          "Main_decoder", "ALU_decoder", "alu_top", "shifter_top",
+          "mux8_1_32"]
 sys.path.insert(0, str(SPIKE))
 from compare import compare, rtl_trace, spike_trace
 from run import IMAGE, PIN

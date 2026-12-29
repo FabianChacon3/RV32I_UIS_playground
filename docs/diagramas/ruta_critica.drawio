@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="33.0.0">
+  <diagram id="ruta_critica" name="Figura 5. Ruta crítica del pipeline">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="720" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Figura 5. Ruta crítica del pipeline" style="text;html=1;convertToSvg=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=32;fontStyle=1;spacing=0;fontColor=#283F56;" vertex="1" parent="1">
+          <mxGeometry x="42" y="25" width="1516" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Recorrido medido en Vivado antes y después de optimizar los bloques de las figuras 3 y 4." style="text;html=1;convertToSvg=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=18;fontStyle=0;spacing=0;fontColor=#243240;" vertex="1" parent="1">
+          <mxGeometry x="42" y="77" width="1516" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="header-line" value="" style="edgeStyle=none;endArrow=none;strokeWidth=1;html=1;strokeColor=#CDD5DC;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="42" y="121" as="sourcePoint" />
+            <mxPoint x="1555" y="121" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="before" value="REFERENCIA · 28 niveles de lógica · WNS -1,027 ns" style="swimlane;startSize=38;rounded=1;arcSize=8;html=1;convertToSvg=1;whiteSpace=wrap;container=1;pointerEvents=0;fontFamily=Arial;fontSize=18;fontStyle=1;strokeWidth=1.5;fillColor=#E4EAF0;swimlaneFillColor=#F8FAFC;strokeColor=#BFCAD3;fontColor=#243240;" vertex="1" parent="1">
+          <mxGeometry x="45" y="155" width="1505" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="after" value="OPTIMIZADO · 14 niveles de lógica · WNS +0,832 ns" style="swimlane;startSize=38;rounded=1;arcSize=8;html=1;convertToSvg=1;whiteSpace=wrap;container=1;pointerEvents=0;fontFamily=Arial;fontSize=18;fontStyle=1;strokeWidth=1.5;fillColor=#E4EAF0;swimlaneFillColor=#F8FAFC;strokeColor=#BFCAD3;fontColor=#243240;" vertex="1" parent="1">
+          <mxGeometry x="45" y="395" width="1505" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="b-0" value="&lt;b&gt;Origen M&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:16px;color:#435464'&gt;instrM_reg[9]&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;convertToSvg=1;strokeWidth=2;fontFamily=Arial;fontSize=19;spacing=8;verticalAlign=middle;align=center;fillColor=#e6edf2;strokeColor=#627588;fontColor=#243240;" vertex="1" parent="before">
+          <mxGeometry x="25" y="67" width="250" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="b-1" value="&lt;b&gt;Reenvío&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:16px;color:#435464'&gt;Selección del operando&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;convertToSvg=1;strokeWidth=2;fontFamily=Arial;fontSize=19;spacing=8;verticalAlign=middle;align=center;fillColor=#edf2f6;strokeColor=#627588;fontColor=#243240;" vertex="1" parent="before">
+          <mxGeometry x="319" y="67" width="250" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="b-link-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;jumpStyle=arc;jumpSize=8;html=1;convertToSvg=1;endArrow=block;endFill=1;strokeWidth=2.5;fontFamily=Arial;fontSize=15;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#2C4C67;fontColor=#2C4C67;" edge="1" parent="1" source="b-0" target="b-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b-2" value="&lt;b&gt;ALU y Zero&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:16px;color:#435464'&gt;Resta + MUX + reducción&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;convertToSvg=1;strokeWidth=2;fontFamily=Arial;fontSize=19;spacing=8;verticalAlign=middle;align=center;fillColor=#edf2f6;strokeColor=#627588;fontColor=#243240;" vertex="1" parent="before">
+          <mxGeometry x="613" y="67" width="250" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="b-link-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;jumpStyle=arc;jumpSize=8;html=1;convertToSvg=1;endArrow=block;endFill=1;strokeWidth=2.5;fontFamily=Arial;fontSize=15;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#2C4C67;fontColor=#2C4C67;" edge="1" parent="1" source="b-1" target="b-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b-3" value="&lt;b&gt;Control del PC&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:16px;color:#435464'&gt;Salto / excepción&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;convertToSvg=1;strokeWidth=2;fontFamily=Arial;fontSize=19;spacing=8;verticalAlign=middle;align=center;fillColor=#f3f5f7;strokeColor=#627588;fontColor=#243240;" vertex="1" parent="before">
+          <mxGeometry x="907" y="67" width="250" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="b-link-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;jumpStyle=arc;jumpSize=8;html=1;convertToSvg=1;endArrow=block;endFill=1;strokeWidth=2.5;fontFamily=Arial;fontSize=15;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#2C4C67;fontColor=#2C4C67;" edge="1" parent="1" source="b-2" target="b-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b-4" value="&lt;b&gt;IMEM&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:16px;color:#435464'&gt;Registro collision&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;convertToSvg=1;strokeWidth=2;fontFamily=Arial;fontSize=19;spacing=8;verticalAlign=middle;align=center;fillColor=#e6edf2;strokeColor=#627588;fontColor=#243240;" vertex="1" parent="before">
+          <mxGeometry x="1201" y="67" width="250" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="b-link-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;jumpStyle=arc;jumpSize=8;html=1;convertToSvg=1;endArrow=block;endFill=1;strokeWidth=2.5;fontFamily=Arial;fontSize=15;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#2C4C67;fontColor=#2C4C67;" edge="1" parent="1" source="b-3" target="b-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a-0" value="&lt;b&gt;Origen M&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:16px;color:#435464'&gt;instrM_reg[11]&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;convertToSvg=1;strokeWidth=2;fontFamily=Arial;fontSize=19;spacing=8;verticalAlign=middle;align=center;fillColor=#e6edf2;strokeColor=#627588;fontColor=#243240;" vertex="1" parent="after">
+          <mxGeometry x="25" y="67" width="250" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="a-1" value="&lt;b&gt;Reenvío&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:16px;color:#435464'&gt;Selección del operando&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;convertToSvg=1;strokeWidth=2;fontFamily=Arial;fontSize=19;spacing=8;verticalAlign=middle;align=center;fillColor=#edf2f6;strokeColor=#627588;fontColor=#243240;" vertex="1" parent="after">
+          <mxGeometry x="319" y="67" width="250" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="a-link-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;jumpStyle=arc;jumpSize=8;html=1;convertToSvg=1;endArrow=block;endFill=1;strokeWidth=2.5;fontFamily=Arial;fontSize=15;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#2C4C67;fontColor=#2C4C67;" edge="1" parent="1" source="a-0" target="a-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a-2" value="&lt;b&gt;ALU (resultado)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:16px;color:#435464'&gt;Bit de alineación de destino&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;convertToSvg=1;strokeWidth=2;fontFamily=Arial;fontSize=19;spacing=8;verticalAlign=middle;align=center;fillColor=#edf2f6;strokeColor=#627588;fontColor=#243240;" vertex="1" parent="after">
+          <mxGeometry x="613" y="67" width="250" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="a-link-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;jumpStyle=arc;jumpSize=8;html=1;convertToSvg=1;endArrow=block;endFill=1;strokeWidth=2.5;fontFamily=Arial;fontSize=15;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#2C4C67;fontColor=#2C4C67;" edge="1" parent="1" source="a-1" target="a-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a-3" value="&lt;b&gt;Control del PC&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:16px;color:#435464'&gt;Validación / redirect&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;convertToSvg=1;strokeWidth=2;fontFamily=Arial;fontSize=19;spacing=8;verticalAlign=middle;align=center;fillColor=#f3f5f7;strokeColor=#627588;fontColor=#243240;" vertex="1" parent="after">
+          <mxGeometry x="907" y="67" width="250" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="a-link-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;jumpStyle=arc;jumpSize=8;html=1;convertToSvg=1;endArrow=block;endFill=1;strokeWidth=2.5;fontFamily=Arial;fontSize=15;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#2C4C67;fontColor=#2C4C67;" edge="1" parent="1" source="a-2" target="a-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a-4" value="&lt;b&gt;IMEM&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:16px;color:#435464'&gt;Dirección BRAM&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;convertToSvg=1;strokeWidth=2;fontFamily=Arial;fontSize=19;spacing=8;verticalAlign=middle;align=center;fillColor=#e6edf2;strokeColor=#627588;fontColor=#243240;" vertex="1" parent="after">
+          <mxGeometry x="1201" y="67" width="250" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="a-link-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;jumpStyle=arc;jumpSize=8;html=1;convertToSvg=1;endArrow=block;endFill=1;strokeWidth=2.5;fontFamily=Arial;fontSize=15;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#2C4C67;fontColor=#2C4C67;" edge="1" parent="1" source="a-3" target="a-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="before-metrics" value="Retardo de datos: 15,915 ns   •   5,545 ns lógica + 10,370 ns interconexión" style="text;html=1;convertToSvg=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=18;fontStyle=1;spacing=0;fontColor=#283F56;" vertex="1" parent="1">
+          <mxGeometry x="82" y="327" width="1430" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="after-metrics" value="Retardo de datos: 13,492 ns   •   2,685 ns lógica + 10,807 ns interconexión" style="text;html=1;convertToSvg=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=18;fontStyle=1;spacing=0;fontColor=#283F56;" vertex="1" parent="1">
+          <mxGeometry x="82" y="567" width="1430" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="path-note" value="La intervención separa la condición de branch, acorta la colisión de IMEM y usa la suma directa para DMEM.&lt;br&gt;El nuevo camino dominante atraviesa la validación del destino y termina en una entrada de dirección de IMEM." style="text;html=1;convertToSvg=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontStyle=0;spacing=0;fontColor=#243240;" vertex="1" parent="1">
+          <mxGeometry x="45" y="635" width="1500" height="65" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

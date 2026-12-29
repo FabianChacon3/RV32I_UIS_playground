@@ -53,7 +53,7 @@ def plot(rows):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     labels = [r["configuracion"] for r in rows]
-    palette = ["#9ca9b6"]+["#365b7d"]*(len(rows)-2)+["#18816b"]
+    palette = ["#aab4bd"]+["#687b8b"]*(len(rows)-2)+["#2c4c67"]
     fig, panels = plt.subplots(1,3,figsize=(12.6,4.5),sharey=True,
                                gridspec_kw={"width_ratios":[1,1,1]})
     for ax,key,title,fmt in zip(panels,("lut","frecuencia_mhz","wns_ns"),
@@ -72,9 +72,9 @@ def plot(rows):
                     ha="left" if value>=0 else "right",fontsize=10)
         ax.tick_params(axis="y",length=0)
         if key=="frecuencia_mhz":
-            ax.axvline(1000/15,color="#b36329",linestyle="--",linewidth=1.5)
+            ax.axvline(1000/15,color="#617180",linestyle="--",linewidth=1.5)
         if key=="wns_ns":
-            ax.axvline(0,color="#343c43",linewidth=1)
+            ax.axvline(0,color="#283f56",linewidth=1)
         ax.grid(axis="x",alpha=.18)
         ax.set_axisbelow(True)
         ax.spines[["top","right","left"]].set_visible(False)

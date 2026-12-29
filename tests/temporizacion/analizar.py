@@ -60,11 +60,11 @@ def plot(rows):
     logic = [row["logica_ns"] for row in selected]
     routing = [row["conexion_ns"] for row in selected]
     fig, ax = plt.subplots(figsize=(9.2, 3.9))
-    ax.barh(labels, logic, color="#285a79", label="Lógica")
-    ax.barh(labels, routing, left=logic, color="#9bbdcc", label="Interconexión")
+    ax.barh(labels, logic, color="#2c4c67", label="Lógica")
+    ax.barh(labels, routing, left=logic, color="#c1cbd4", label="Interconexión")
     for index, (a, b) in enumerate(zip(logic, routing)):
         ax.text(a/2, index, f"{a:.2f}", ha="center", va="center", color="white")
-        ax.text(a+b/2, index, f"{b:.2f}", ha="center", va="center", color="#163648")
+        ax.text(a+b/2, index, f"{b:.2f}", ha="center", va="center", color="#243240")
         ax.text(a+b+.18, index, f"{a+b:.2f} ns", va="center")
     ax.set_xlim(0, max(row["retardo_ns"] for row in selected)+2.4)
     ax.set_xlabel("Retardo de datos de la peor ruta interna (ns)")

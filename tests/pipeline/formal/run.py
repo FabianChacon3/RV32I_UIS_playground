@@ -13,7 +13,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[2]
 IMAGE = "hpretl/iic-osic-tools@sha256:b87b3f1af9ba72d9486466ea777cf4248e96e20d9dba76d67259bc185db3859c"
-COMMON = "regfile ImmExt Main_decoder ALU_decoder alu_top zero_extend_comp shifter_top mux2_1 mux8_1_32 and32 or32 xor32".split()
+COMMON = "regfile ImmExt Main_decoder ALU_decoder alu_top shifter_top mux8_1_32".split()
 RVFI_WIDTHS = {
     "valid": 1, "order": 64, "insn": 32, "trap": 1, "halt": 1, "intr": 1, "mode": 2, "ixl": 2,
     "rs1_addr": 5, "rs2_addr": 5, "rs1_rdata": 32, "rs2_rdata": 32, "rd_addr": 5, "rd_wdata": 32,
@@ -117,6 +117,9 @@ def main():
         shutil.copyfile(source, build / source.name)
     # Compare the optimized ALU to the exact pre-optimization implementation.
     with ZipFile(REPO / "tests/optimizacion/Resultados/referencia.zip") as reference:
+        # The legacy ALU dependencies are preserved in the same reference snapshot.
+        for filename in ("mux2_1.v", "zero_extend_comp.v", "and32.v", "or32.v", "xor32.v"):
+            (build / filename).write_bytes(reference.read("core/monociclo/" + filename))
         for filename in ("alu_top.v", "shifter_top.v"):
             old = reference.read("core/monociclo/" + filename).decode("utf-8", errors="replace")
             old = re.sub(r"\b(alu_top|shifter_top)\b", r"\1_reference", old)

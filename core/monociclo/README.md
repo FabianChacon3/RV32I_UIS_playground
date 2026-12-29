@@ -1,23 +1,22 @@
-# Monociclo corregido
+# Monociclo RV32I
 
-Versión de trabajo corregida el 17 de diciembre de 2026. Usar todos los módulos de esta carpeta juntos, sin mezclarlos con los del pipeline o de la entrega original.
+![Ruta de datos](../../docs/diagramas/monociclo.png)
 
-Se conserva `../../docs/historico/monociclo` como referencia exacta de la auditoría inicial. [CORRECCIONES.patch](../../docs/correcciones/CORRECCIONES.patch) muestra el cambio entre ambas versiones y [cambios.json](../../docs/correcciones/cambios.json) registra los hashes de los diez módulos modificados.
+| Top | Uso |
+| --- | --- |
+| [`RV32I`](RV32I.v) | Ejecución y carga a través de `WE_mem` y `WD_mem`. |
+| [`RV32_loader`](RV32_loader.v) | Cargador con señal adicional `Write` para inhibir la ejecución. |
 
-Se corrigieron las lecturas del RegFile y de DMEM, las condiciones y bases de branch, las comparaciones signed/unsigned, SLT/SLTU y sus variantes inmediatas, JALR y el bloqueo de escrituras durante Reset/carga. Se añadió AUIPC, soporte de byte/media palabra y direccionamiento de memoria por bytes.
+## Fuentes
 
-Los dos tops mantienen sus puertos originales. Ahora PC, PC+4, los enlaces y destinos tienen 32 bits. `MEM_ADDR_BITS=16` selecciona 64 KiB por memoria; no representa un espacio físico completo de 4 GiB. IMEM y DMEM están separadas, con lectura combinacional en el modo predeterminado y escritura al flanco positivo. DMEM es little-endian y admite accesos desalineados, incluidos cruces entre palabras. No se implementan traps de accesos inválidos: no acceder fuera del mapa; IMEM devuelve X en simulación para direcciones fuera de rango o desalineadas, y DMEM no escribe fuera del rango.
+- Control e inmediatos — `Control_Unit`, `Main_decoder`, `ALU_decoder`, `ImmExt`.
+- Ejecución y selección — `alu_top`, `shifter_top`, `mux2_1`, `mux8_1_32`, `regfile`.
+- Memoria — `Instruction_memory`, `My_memory`, `Data_memory`.
 
-La implementación optimizada distribuye DMEM en cuatro bancos de bytes. Los parámetros `SYNC_IMEM=0` y `SYNC_DMEM=0` conservan el funcionamiento monociclo predeterminado. Para FPGA, `SYNC_IMEM=1` permite inferir BRAM de instrucciones y `SYNC_DMEM=1` activa también la lectura síncrona de datos. En este último modo las cargas retienen el PC durante un ciclo adicional y escriben su resultado en el siguiente flanco. Reset y carga cancelan la operación pendiente. [Caracterización optimizada](../../tests/optimizacion/REPORTE.md)
+## Configuración
 
-En `RV32_loader`, mantener `Write=1` durante la carga; activar `WE_mem` para cada palabra y presentar `WD_mem` antes del flanco. PC comienza en cero con Reset y avanza cuatro bytes por ciclo de carga. Al terminar, desactivar carga/escritura y aplicar Reset antes de ejecutar. `RV32I` utiliza `WE_mem` como modo de carga. Reset bloquea las escrituras de registros y datos, pero permite cargar IMEM.
+`MEM_ADDR_BITS=16` proporciona IMEM y DMEM independientes de 64 KiB. Con `SYNC_IMEM=0` y `SYNC_DMEM=0` la lectura es asíncrona. Los valores 1 habilitan las configuraciones síncronas para FPGA y la lectura síncrona de datos requiere un ciclo adicional por carga. Las imágenes iniciales `program_ram0.mem` a `program_ram3.mem` se buscan en el directorio de ejecución.
 
-Los cuatro `program_ram*.mem` inicializan IMEM y se resuelven respecto de la carpeta de ejecución. El ejecutor de verificación los copia automáticamente desde la entrega original; las imágenes compiladas sustituyen luego esas precargas en el banco de pruebas.
+Para cargar un programa, inicializa el PC mediante `Reset`, presenta cada palabra en `WD_mem` y activa `WE_mem`. En `RV32_loader` mantén `Write=1` durante la carga. Desactiva las señales de carga y aplica `Reset` antes de ejecutar.
 
-Repetir la verificación desde `LABS`:
-
-```powershell
-python .\tests\riscv\run.py
-```
-
-Consultar [el reporte de corrección y pruebas](../../tests/riscv/REPORTE.md) para resultados, requisitos, comandos, adaptación del entorno y exclusiones.
+La campaña registrada aprobó 418 comprobaciones dirigidas, 42 programas por top y 12.234 retiros frente a Spike por top. Consulta [arquitectura](../../docs/ARQUITECTURA.md), [verificación](../../docs/VERIFICACION.md) y [cómo repetir las pruebas](../../tests/README.md).
